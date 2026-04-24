@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AyurChain - External JS Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .btn { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .btn:hover { background: #0056b3; }
+        .result { margin: 20px 0; padding: 15px; border: 1px solid #ddd; background: #f9f9f9; }
+        .error { border-color: #dc3545; background: #f8d7da; }
+        .success { border-color: #28a745; background: #d4edda; }
+    </style>
+</head>
+<body>
+    <h1>AyurChain - External JS Test</h1>
+    
+    <div>
+        <button class="btn" id="testBtn">Test API Connection</button>
+        <button class="btn" id="loadBtn">Load Collections</button>
+        <button class="btn" id="clearBtn">Clear</button>
+    </div>
+    
+    <div id="result" class="result" style="display: none;">
+        <h3>Result:</h3>
+        <div id="resultContent"></div>
+    </div>
+
+    <script src="/static/js/test-external.js"></script>
+</body>
+</html>
+
+
+
+
+

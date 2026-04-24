@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Switch Test</title>
+    <script src="/js/translations.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .language-switcher {
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+        }
+        .language-switcher select {
+            padding: 5px 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+        .test-content {
+            margin: 20px 0;
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .status {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 data-translate="title">🌿 Language Test</h1>
+        
+        <div class="language-switcher">
+            <label>Select Language:</label>
+            <select id="languageSelect" onchange="changeLanguage(this.value)">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी</option>
+                <option value="mr">मराठी</option>
+                <option value="pa">ਪੰਜਾਬੀ</option>
+            </select>
+        </div>
+
+        <div class="test-content">
+            <div class="form-group">
+                <label data-translate="collectorId">Collector ID</label>
+                <input type="text" placeholder="Enter collector ID">
+            </div>
+            
+            <div class="form-group">
+                <label data-translate="species">Species</label>
+                <input type="text" placeholder="Enter species">
+            </div>
+            
+            <div class="form-group">
+                <label data-translate="quantity">Quantity</label>
+                <input type="number" placeholder="Enter quantity">
+            </div>
+        </div>
+
+        <div class="status">
+            <strong>Debug Info:</strong><br>
+            Language Manager: <span id="langStatus">Loading...</span><br>
+            Current Language: <span id="currentLang">-</span><br>
+            Elements: <span id="elementCount">-</span>
+        </div>
+    </div>
+
+    <script>
+        function changeLanguage(langCode) {
+            console.log('changeLanguage called with:', langCode);
+            
+            if (window.languageManager) {
+                console.log('Language manager available, setting language...');
+                window.languageManager.setLanguage(langCode);
+                localStorage.setItem('ayurchain_language', langCode);
+                updateStatus();
+            } else {
+                console.error('Language manager not available');
+                alert('Language manager not available');
+            }
+        }
+
+        function updateStatus() {
+            const langStatus = document.getElementById('langStatus');
+            const currentLang = document.getElementById('currentLang');
+            const elementCount = document.getElementById('elementCount');
+
+            if (window.languageManager) {
+                langStatus.textContent = '✅ Available';
+                currentLang.textContent = window.languageManager.currentLanguage;
+                
+                const elements = document.querySelectorAll('[data-translate]');
+                elementCount.textContent = elements.length + ' elements';
+            } else {
+                langStatus.textContent = '❌ Not Available';
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page loaded, initializing...');
+            
+            setTimeout(() => {
+                console.log('Checking managers...');
+                console.log('Language manager:', window.languageManager);
+                
+                // Set saved language
+                const savedLang = localStorage.getItem('ayurchain_language');
+                const languageSelect = document.getElementById('languageSelect');
+                
+                if (savedLang && window.languageManager) {
+                    console.log('Setting saved language:', savedLang);
+                    languageSelect.value = savedLang;
+                    window.languageManager.setLanguage(savedLang);
+                } else if (window.languageManager) {
+                    console.log('Using detected language:', window.languageManager.currentLanguage);
+                    languageSelect.value = window.languageManager.currentLanguage;
+                }
+
+                updateStatus();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
+
+
+
+

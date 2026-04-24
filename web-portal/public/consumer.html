@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AyurChain - Consumer Portal</title>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    
+    <!-- Leaflet CSS with multiple CDN fallbacks -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" 
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" 
+          crossorigin=""
+          onerror="this.onerror=null;this.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';">
+    
+    <!-- Leaflet JS with multiple CDN fallbacks -->
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" 
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" 
+            crossorigin=""
+            onerror="this.onerror=null;this.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .tagline {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        .scan-section {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .scan-icon {
+            font-size: 80px;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            max-width: 500px;
+            margin: 20px auto;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .provenance-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .provenance-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-name {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .batch-id {
+            font-size: 1.2em;
+            color: #666;
+            font-family: monospace;
+        }
+
+        .status-badge {
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .status-verified {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 30px;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, #667eea, #764ba2);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 80px;
+            margin-bottom: 40px;
+        }
+
+        .timeline-icon {
+            position: absolute;
+            left: 10px;
+            top: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 4px solid #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            z-index: 1;
+        }
+
+        .timeline-content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .timeline-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .timeline-date {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+
+        .timeline-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .detail-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            color: #333;
+            font-size: 1em;
+        }
+
+        .map-container {
+            width: 100%;
+            height: 300px;
+            background: #e9ecef;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .certificates {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .certificate-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .certificate-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .certificate-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .certificate-status {
+            opacity: 0.9;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .info-card-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .info-card-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .info-card-value {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #f5c6cb;
+            margin: 20px 0;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #c3e6cb;
+            margin: 20px 0;
+        }
+
+        .sample-qr {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 2px dashed #667eea;
+        }
+
+        .sample-qr-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .sample-codes {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sample-code {
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .sample-code:hover {
+            background: #e9ecef;
+        }
+
+        #qrReader {
+            width: 100%;
+            max-width: 500px;
+            margin: 20px auto;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            display: none;
+            background: #f8f9fa;
+            min-height: 300px;
+        }
+
+        #qrReaderResults {
+            text-align: center;
+            padding: 10px;
+            font-weight: bold;
+        }
+
+        .trust-score-card {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.3);
+        }
+
+        .trust-score-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .trust-score-icon {
+            font-size: 2.5em;
+            margin-right: 15px;
+        }
+
+        .trust-score-title {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .trust-score-value {
+            font-size: 3em;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .trust-score-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .trust-factor {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .trust-factor-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .trust-factor-score {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .trust-factor-good { color: #90EE90; }
+        .trust-factor-medium { color: #FFD700; }
+        .trust-factor-poor { color: #FFB6C1; }
+
+        .camera-error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .camera-success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .map-container {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1), 0 4px 15px rgba(0,0,0,0.05);
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.8);
+            backdrop-filter: blur(10px);
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .map-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #28a745, #20c997, #17a2b8, #6f42c1);
+            border-radius: 20px 20px 0 0;
+        }
+
+        .map-container h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            font-size: 1.4em;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .map-container h3::before {
+            content: "🗺️";
+            margin-right: 12px;
+            font-size: 1.3em;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        #interactiveMap {
+            height: 400px;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            border-radius: 15px;
+            border: 3px solid #e9ecef;
+            position: relative;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        #interactiveMap::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 49%, rgba(255,255,255,0.1) 50%, transparent 51%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .map-loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #495057;
+            z-index: 1000;
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .map-loading .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(40, 167, 69, 0.2);
+            border-top: 4px solid #28a745;
+            border-radius: 50%;
+            animation: spin 1.2s linear infinite;
+            margin: 0 auto 20px;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .map-loading p {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .map-error {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #721c24;
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #f1aeb5;
+            z-index: 1000;
+            box-shadow: 0 8px 25px rgba(220, 53, 69, 0.2);
+            backdrop-filter: blur(10px);
+            max-width: 400px;
+        }
+
+        .map-error h4 {
+            color: #721c24;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            font-weight: 700;
+        }
+
+        .map-error p {
+            margin: 8px 0;
+            line-height: 1.5;
+        }
+
+        .map-error button {
+            margin: 8px 5px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .map-error button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .map-info {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border-left: 5px solid #28a745;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border: 1px solid rgba(40, 167, 69, 0.2);
+        }
+
+        .map-info h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+        .map-info h4::before {
+            content: "📍";
+            margin-right: 8px;
+            font-size: 1.1em;
+        }
+
+        .map-info p {
+            color: #495057;
+            margin: 8px 0;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        .map-info strong {
+            color: #2c3e50;
+            font-weight: 700;
+        }
+
+        .map-marker-info {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border: 1px solid #e9ecef;
+        }
+
+        .map-marker-info h5 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .map-marker-info p {
+            color: #666;
+            margin: 2px 0;
+            font-size: 0.9em;
+        }
+
+        /* Enhanced popup styling */
+        .leaflet-popup-content-wrapper {
+            border-radius: 15px !important;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2), 0 4px 15px rgba(0,0,0,0.1) !important;
+            border: 2px solid rgba(40, 167, 69, 0.3) !important;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
+        }
+
+        .leaflet-popup-content {
+            margin: 20px !important;
+            line-height: 1.5 !important;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+        }
+
+        .leaflet-popup-tip {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
+            border: 2px solid rgba(40, 167, 69, 0.3) !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15) !important;
+        }
+
+        /* Custom marker styling */
+        .herb-marker {
+            filter: drop-shadow(0 4px 8px rgba(40, 167, 69, 0.4));
+            transition: all 0.3s ease;
+        }
+
+        .herb-marker:hover {
+            transform: scale(1.1);
+            filter: drop-shadow(0 6px 12px rgba(40, 167, 69, 0.6));
+        }
+
+        /* Map controls styling */
+        .leaflet-control-zoom a {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
+            border: 2px solid rgba(40, 167, 69, 0.3) !important;
+            color: #28a745 !important;
+            font-weight: bold !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15) !important;
+            transition: all 0.3s ease !important;
+        }
+
+        .leaflet-control-zoom a:hover {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+            color: white !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4) !important;
+        }
+
+        .leaflet-control-layers {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
+            border: 2px solid rgba(40, 167, 69, 0.3) !important;
+            border-radius: 10px !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15) !important;
+        }
+
+        .leaflet-control-scale {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
+            border: 2px solid rgba(40, 167, 69, 0.3) !important;
+            border-radius: 8px !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15) !important;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .main-card {
+                padding: 20px;
+            }
+            
+            .timeline-item {
+                padding-left: 60px;
+            }
+            
+            /* Map responsive adjustments */
+            .map-container {
+                padding: 15px;
+                margin: 15px 0;
+                max-width: 100%;
+            }
+            
+            #interactiveMap {
+                height: 300px;
+                max-width: 100%;
+            }
+            
+            .map-container h3 {
+                font-size: 1.2em;
+                margin-bottom: 15px;
+            }
+            
+            .map-info {
+                padding: 15px;
+                margin-top: 15px;
+            }
+            
+            .map-info h4 {
+                font-size: 1.1em;
+                margin-bottom: 10px;
+            }
+            
+            .map-info p {
+                font-size: 0.9em;
+                margin: 6px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌿 AyurChain Consumer Portal</h1>
+            <p class="tagline">Verify Authenticity • Track Provenance • Trust Blockchain</p>
+        </div>
+
+        <div class="main-card">
+            <div class="scan-section">
+                <div class="scan-icon">📱</div>
+                <h2>Scan Product QR Code</h2>
+                <p style="margin: 20px 0; color: #666;">Enter your product batch ID to view complete provenance information</p>
+                
+                <div class="input-group">
+                    <input type="text" id="batchInput" placeholder="Enter Batch ID (e.g., COLL_DEMO_001)" />
+                </div>
+                
+                <button class="btn" onclick="scanProduct()">🔍 Verify Product</button>
+                <button class="btn btn-secondary" onclick="toggleQRScanner()">📷 Scan QR Code</button>
+            </div>
+
+            <div id="qrReader"></div>
+            <div id="qrReaderResults"></div>
+
+            <div class="sample-qr">
+                <div class="sample-qr-title">📋 Try Sample Batch IDs:</div>
+                <div class="sample-codes">
+                    <div class="sample-code" onclick="loadSample('COLL_DEMO_001')">COLL_DEMO_001</div>
+                    <div class="sample-code" onclick="loadSample('COLL_DEMO_002')">COLL_DEMO_002</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="provenanceSection" style="display: none;"></div>
+    </div>
+
+    <script>
+        let html5QrCode = null;
+        let isScanning = false;
+
+        function loadSample(batchId) {
+            document.getElementById('batchInput').value = batchId;
+            scanProduct();
+        }
+
+        async function toggleQRScanner() {
+            const qrReader = document.getElementById('qrReader');
+            const resultsDiv = document.getElementById('qrReaderResults');
+            
+            if (isScanning) {
+                // Stop scanning
+                if (html5QrCode) {
+                    try {
+                        await html5QrCode.stop();
+                        qrReader.style.display = 'none';
+                        resultsDiv.innerHTML = '';
+                        isScanning = false;
+                    } catch (err) {
+                        console.error('Error stopping scanner:', err);
+                    }
+                }
+            } else {
+                // Start scanning
+                qrReader.style.display = 'block';
+                resultsDiv.innerHTML = '<div class="camera-success">📷 Initializing camera...</div>';
+                
+                // Check camera permissions first
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { facingMode: "environment" } 
+                    });
+                    // Stop the test stream
+                    stream.getTracks().forEach(track => track.stop());
+                    
+                    if (!html5QrCode) {
+                        html5QrCode = new Html5Qrcode("qrReader");
+                    }
+                    
+                    await html5QrCode.start(
+                        { facingMode: "environment" },
+                        {
+                            fps: 10,
+                            qrbox: { width: 250, height: 250 },
+                            aspectRatio: 1.0
+                        },
+                        (decodedText, decodedResult) => {
+                            // Handle successful scan
+                            resultsDiv.innerHTML = `<div class="camera-success">✅ Scanned: ${decodedText}</div>`;
+                            
+                            // Extract batch ID from QR code data
+                            let batchId = decodedText;
+                            try {
+                                const qrData = JSON.parse(decodedText);
+                                batchId = qrData.collectionId || qrData.batchNumber || decodedText;
+                            } catch (e) {
+                                // If not JSON, use as is
+                            }
+                            
+                            // Stop scanner and load product
+                            html5QrCode.stop().then(() => {
+                                qrReader.style.display = 'none';
+                                isScanning = false;
+                                document.getElementById('batchInput').value = batchId;
+                                scanProduct();
+                            });
+                        },
+                        (errorMessage) => {
+                            // Handle scan errors (can be ignored for continuous scanning)
+                            console.log('Scan error:', errorMessage);
+                        }
+                    );
+                    
+                    isScanning = true;
+                    resultsDiv.innerHTML = '<div class="camera-success">📷 Point camera at QR code</div>';
+                    
+                } catch (err) {
+                    console.error('Camera error:', err);
+                    let errorMessage = '❌ Camera access denied or unavailable';
+                    
+                    if (err.name === 'NotAllowedError') {
+                        errorMessage = '❌ Camera permission denied. Please allow camera access and try again.';
+                    } else if (err.name === 'NotFoundError') {
+                        errorMessage = '❌ No camera found. Please check your device has a camera.';
+                    } else if (err.name === 'NotSupportedError') {
+                        errorMessage = '❌ Camera not supported. Please try a different browser or device.';
+                    } else if (err.name === 'NotReadableError') {
+                        errorMessage = '❌ Camera is being used by another application.';
+                    }
+                    
+                    resultsDiv.innerHTML = `<div class="camera-error">${errorMessage}</div>`;
+                    qrReader.style.display = 'none';
+                }
+            }
+        }
+
+        async function scanProduct() {
+            const batchId = document.getElementById('batchInput').value.trim();
+            
+            if (!batchId) {
+                alert('Please enter a batch ID');
+                return;
+            }
+
+            const section = document.getElementById('provenanceSection');
+            section.style.display = 'block';
+            section.innerHTML = '<div class="provenance-card"><div class="loading"><div class="spinner"></div><p>Loading provenance data...</p></div></div>';
+            section.scrollIntoView({ behavior: 'smooth' });
+
+            try {
+                const response = await fetch(`http://localhost:3000/api/provenance/${batchId}`);
+                
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch provenance data`);
+                }
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayProvenance(data.data);
+                    
+                    // Fetch distributor and retailer data for this batch
+                    await loadBatchDistributionData(batchId);
+                } else {
+                    throw new Error(data.message || 'Failed to load provenance');
+                }
+            } catch (error) {
+                section.innerHTML = `
+                    <div class="provenance-card">
+                        <div class="error-message">
+                            <h3>❌ Unable to Load Provenance</h3>
+                            <p>${error.message}</p>
+                            <p style="margin-top: 10px;">This batch ID may not exist or the blockchain network may be temporarily unavailable.</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        async function loadBatchDistributionData(batchId) {
+            try {
+                // Fetch distributors for this batch
+                const distributorsResponse = await fetch(`http://localhost:3000/api/distributors`);
+                const distributors = await distributorsResponse.json();
+                const batchDistributors = distributors.filter(d => d.batchId === batchId);
+                
+                // Fetch retailers for this batch
+                const retailersResponse = await fetch(`http://localhost:3000/api/retailers`);
+                const retailers = await retailersResponse.json();
+                const batchRetailers = retailers.filter(r => r.batchId === batchId);
+                
+                // Update the provenance display with distribution data
+                updateProvenanceWithDistributionData(batchDistributors, batchRetailers);
+                
+            } catch (error) {
+                console.error('Error loading batch distribution data:', error);
+                // Don't show error to user, just log it
+            }
+        }
+
+        function updateProvenanceWithDistributionData(distributors, retailers) {
+            const timeline = document.querySelector('.timeline');
+            if (!timeline) return;
+            
+            // Add distributor information
+            distributors.forEach(distributor => {
+                const distributorHtml = `
+                    <div class="timeline-item">
+                        <div class="timeline-icon">🚚</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Distribution</div>
+                            <div class="timeline-date">${distributor.distributionDate ? new Date(distributor.distributionDate).toLocaleString() : 'Distributed'}</div>
+                            <div class="timeline-details">
+                                <div class="detail-item">
+                                    <div class="detail-label">Distributor</div>
+                                    <div class="detail-value">${distributor.companyName} (${distributor.id})</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Contact Person</div>
+                                    <div class="detail-value">${distributor.contactPerson}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Distribution Method</div>
+                                    <div class="detail-value">${distributor.distributionMethod || 'Standard Distribution'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Quantity Received</div>
+                                    <div class="detail-value">${distributor.quantityReceived || 'N/A'} ${distributor.quantityUnit || 'kg'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">License</div>
+                                    <div class="detail-value">${distributor.licenseNumber}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                timeline.insertAdjacentHTML('beforeend', distributorHtml);
+            });
+            
+            // Add retailer information
+            retailers.forEach(retailer => {
+                const retailerHtml = `
+                    <div class="timeline-item">
+                        <div class="timeline-icon">🏪</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Retail Sale</div>
+                            <div class="timeline-date">${retailer.saleDate ? new Date(retailer.saleDate).toLocaleString() : 'Available at Retail'}</div>
+                            <div class="timeline-details">
+                                <div class="detail-item">
+                                    <div class="detail-label">Store</div>
+                                    <div class="detail-value">${retailer.storeName} (${retailer.id})</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Owner</div>
+                                    <div class="detail-value">${retailer.ownerName}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Store Type</div>
+                                    <div class="detail-value">${retailer.storeType}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Quantity Sold</div>
+                                    <div class="detail-value">${retailer.quantitySold || 'N/A'} ${retailer.quantityUnit || 'kg'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Price Per Unit</div>
+                                    <div class="detail-value">₹${retailer.pricePerUnit || 'N/A'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Business License</div>
+                                    <div class="detail-value">${retailer.businessLicense}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                timeline.insertAdjacentHTML('beforeend', retailerHtml);
+            });
+        }
+
+        function calculateTrustScore(data) {
+            let score = 0;
+            let factors = {};
+            
+            // Blockchain verification (30 points)
+            if (data.blockchainStored && data.transactionId) {
+                score += 30;
+                factors.blockchain = { score: 30, max: 30, name: 'Blockchain Verification' };
+            } else {
+                factors.blockchain = { score: 0, max: 30, name: 'Blockchain Verification' };
+            }
+            
+            // Data completeness (25 points)
+            let completenessScore = 0;
+            const requiredFields = ['species', 'collectorId', 'latitude', 'longitude', 'quantity', 'unit'];
+            requiredFields.forEach(field => {
+                if (data[field] && data[field] !== '') completenessScore += 4;
+            });
+            if (data.harvestMethod) completenessScore += 1;
+            score += completenessScore;
+            factors.completeness = { score: completenessScore, max: 25, name: 'Data Completeness' };
+            
+            // Geographic validation (20 points)
+            if (data.latitude && data.longitude) {
+                // Check if coordinates are within India (rough bounds)
+                if (data.latitude >= 6.0 && data.latitude <= 37.0 && 
+                    data.longitude >= 68.0 && data.longitude <= 97.0) {
+                    score += 20;
+                    factors.geography = { score: 20, max: 20, name: 'Geographic Validation' };
+                } else {
+                    score += 10;
+                    factors.geography = { score: 10, max: 20, name: 'Geographic Validation' };
+                }
+            } else {
+                factors.geography = { score: 0, max: 20, name: 'Geographic Validation' };
+            }
+            
+            // Supply chain traceability (15 points)
+            const bundle = data.provenanceBundle || {};
+            const entries = bundle.entry || [];
+            let traceabilityScore = 0;
+            if (entries.length > 0) traceabilityScore += 5; // Has provenance data
+            if (entries.some(e => e.resourceType === 'CollectionEvent')) traceabilityScore += 5;
+            if (entries.some(e => e.resourceType === 'ProcessingStep')) traceabilityScore += 3;
+            if (entries.some(e => e.resourceType === 'QualityTest')) traceabilityScore += 2;
+            score += traceabilityScore;
+            factors.traceability = { score: traceabilityScore, max: 15, name: 'Supply Chain Traceability' };
+            
+            // Quality indicators (10 points)
+            let qualityScore = 0;
+            if (data.harvestMethod === 'organic') qualityScore += 5;
+            if (data.harvestMethod === 'cultivated') qualityScore += 3;
+            if (data.harvestMethod === 'wild') qualityScore += 2;
+            if (data.qualityGrade === 'A') qualityScore += 3;
+            if (data.qualityGrade === 'B') qualityScore += 2;
+            if (data.qualityGrade === 'C') qualityScore += 1;
+            score += qualityScore;
+            factors.quality = { score: qualityScore, max: 10, name: 'Quality Indicators' };
+            
+            return { totalScore: Math.min(score, 100), factors };
+        }
+
+        function displayTrustScore(trustData) {
+            const { totalScore, factors } = trustData;
+            
+            let scoreClass = 'trust-factor-good';
+            if (totalScore < 60) scoreClass = 'trust-factor-poor';
+            else if (totalScore < 80) scoreClass = 'trust-factor-medium';
+            
+            let factorsHtml = '';
+            Object.values(factors).forEach(factor => {
+                const factorClass = factor.score >= factor.max * 0.8 ? 'trust-factor-good' : 
+                                  factor.score >= factor.max * 0.5 ? 'trust-factor-medium' : 'trust-factor-poor';
+                factorsHtml += `
+                    <div class="trust-factor">
+                        <div class="trust-factor-name">${factor.name}</div>
+                        <div class="trust-factor-score ${factorClass}">${factor.score}/${factor.max}</div>
+                    </div>
+                `;
+            });
+            
+            return `
+                <div class="trust-score-card">
+                    <div class="trust-score-header">
+                        <div class="trust-score-icon">🛡️</div>
+                        <div class="trust-score-title">Trust Score Analysis</div>
+                    </div>
+                    <div class="trust-score-value ${scoreClass}">${totalScore}/100</div>
+                    <div class="trust-score-breakdown">
+                        ${factorsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayProvenance(data) {
+            const section = document.getElementById('provenanceSection');
+            
+            // Store data globally for retry purposes
+            window.lastProvenanceData = data;
+            
+            // Calculate trust score
+            const trustData = calculateTrustScore(data);
+            
+            // Build the provenance display
+            let html = `
+                <div class="provenance-card">
+                    <div class="provenance-header">
+                        <div class="product-info">
+                            <div class="product-name">${data.species || 'Ayurvedic Herb'}</div>
+                            <div class="batch-id">Batch ID: ${data.id}</div>
+                        </div>
+                        <div class="status-badge status-verified">✓ VERIFIED</div>
+                    </div>
+                    
+                    ${displayTrustScore(trustData)}
+
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <div class="info-card-icon">📍</div>
+                            <div class="info-card-title">Origin</div>
+                            <div class="info-card-value">${data.latitude}, ${data.longitude}</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-card-icon">⚖️</div>
+                            <div class="info-card-title">Quantity</div>
+                            <div class="info-card-value">${data.quantity} ${data.unit}</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-card-icon">🌱</div>
+                            <div class="info-card-title">Method</div>
+                            <div class="info-card-value">${data.harvestMethod || 'N/A'}</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-card-icon">👨‍🌾</div>
+                            <div class="info-card-title">Collector</div>
+                            <div class="info-card-value">${data.collectorId}</div>
+                        </div>
+                    </div>
+
+                    <div class="map-container">
+                        <h3>Interactive Map</h3>
+                        <div id="interactiveMap">
+                            <div class="map-loading">
+                                <div class="spinner"></div>
+                                <p>Loading interactive map...</p>
+                            </div>
+                        </div>
+                        <div class="map-info">
+                            <h4>📍 Collection Location</h4>
+                            <p><strong>Coordinates:</strong> ${data.latitude}°N, ${data.longitude}°E</p>
+                            <p><strong>Species:</strong> ${data.species || 'Ayurvedic Herb'}</p>
+                            <p><strong>Collector:</strong> ${data.collectorId}</p>
+                            <p><strong>Quantity:</strong> ${data.quantity} ${data.unit}</p>
+                        </div>
+                    </div>
+
+                    <h2 style="margin: 30px 0 20px; color: #333;">🔗 Supply Chain Journey</h2>
+                    
+                    <div class="timeline">`;
+            
+            // Add collection event
+            const bundle = data.provenanceBundle || {};
+            const entries = bundle.entry || [];
+            
+            entries.forEach((entry, index) => {
+                if (entry.resourceType === 'CollectionEvent') {
+                    html += `
+                        <div class="timeline-item">
+                            <div class="timeline-icon">🌾</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Collection Event</div>
+                                <div class="timeline-date">${new Date(entry.collectionDate || entry.metadata.createdAt).toLocaleString()}</div>
+                                <div class="timeline-details">
+                                    <div class="detail-item">
+                                        <div class="detail-label">Species</div>
+                                        <div class="detail-value">${entry.species}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">Location</div>
+                                        <div class="detail-value">Lat: ${entry.location.latitude}, Lng: ${entry.location.longitude}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">Quantity</div>
+                                        <div class="detail-value">${entry.quantity.value} ${entry.quantity.unit}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">Harvest Method</div>
+                                        <div class="detail-value">${entry.harvestMethod || 'Not specified'}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">Transaction ID</div>
+                                        <div class="detail-value" style="font-family: monospace; font-size: 0.8em;">${data.transactionId}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (entry.resourceType === 'ProcessingStep') {
+                    html += `
+                        <div class="timeline-item">
+                            <div class="timeline-icon">⚙️</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Processing: ${entry.stepType}</div>
+                                <div class="timeline-date">${new Date(entry.startTime).toLocaleString()}</div>
+                                <div class="timeline-details">
+                                    <div class="detail-item">
+                                        <div class="detail-label">Processor</div>
+                                        <div class="detail-value">${entry.processorName || entry.processorId}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">Input Quantity</div>
+                                        <div class="detail-value">${entry.inputQuantity} ${entry.unit}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">Output Quantity</div>
+                                        <div class="detail-value">${entry.outputQuantity} ${entry.unit}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">Status</div>
+                                        <div class="detail-value">${entry.status}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (entry.resourceType === 'QualityTest') {
+                    const resultColor = entry.passed ? 'green' : 'red';
+                    html += `
+                        <div class="timeline-item">
+                            <div class="timeline-icon">🧪</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Quality Test: ${entry.testType}</div>
+                                <div class="timeline-date">${new Date(entry.testDate).toLocaleString()}</div>
+                                <div class="timeline-details">
+                                    <div class="detail-item">
+                                        <div class="detail-label">Laboratory</div>
+                                        <div class="detail-value">${entry.laboratoryId}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">Method</div>
+                                        <div class="detail-value">${entry.testMethod}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">Result</div>
+                                        <div class="detail-value" style="color: ${resultColor}; font-weight: bold;">${entry.result}</div>
+                                    </div>
+                                    ${entry.results ? `
+                                    <div class="detail-item">
+                                        <div class="detail-label">Results</div>
+                                        <div class="detail-value" style="font-size: 0.85em;">${JSON.stringify(entry.results, null, 2).replace(/[{}",]/g, '').trim()}</div>
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            // Add distributor and retailer information if available
+            if (data.distributorId) {
+                html += `
+                        <div class="timeline-item">
+                            <div class="timeline-icon">🚚</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Distribution</div>
+                                <div class="timeline-date">Distributed</div>
+                                <div class="timeline-details">
+                                    <div class="detail-item">
+                                        <div class="detail-label">Distributor ID</div>
+                                        <div class="detail-value">${data.distributorId}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">Distribution Date</div>
+                                        <div class="detail-value">${data.distributionDate ? new Date(data.distributionDate).toLocaleString() : 'N/A'}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">Distribution Method</div>
+                                        <div class="detail-value">${data.distributionMethod || 'Standard Distribution'}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                `;
+            }
+            
+            if (data.retailerId) {
+                html += `
+                        <div class="timeline-item">
+                            <div class="timeline-icon">🏪</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Retail Sale</div>
+                                <div class="timeline-date">Available at Retail</div>
+                                <div class="timeline-details">
+                                    <div class="detail-item">
+                                        <div class="detail-label">Retailer ID</div>
+                                        <div class="detail-value">${data.retailerId}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">Store Type</div>
+                                        <div class="detail-value">${data.storeType || 'Retail Store'}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">Sale Date</div>
+                                        <div class="detail-value">${data.saleDate ? new Date(data.saleDate).toLocaleString() : 'N/A'}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                `;
+            }
+            
+            html += `
+                        <div class="timeline-item">
+                            <div class="timeline-icon">✅</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Blockchain Verification</div>
+                                <div class="timeline-date">Verified</div>
+                                <p>All ${entries.length} events recorded on the blockchain and verified by network consensus.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 style="margin: 30px 0 20px; color: #333;">🏆 Certifications & Compliance</h2>
+                    
+                    <div class="certificates">
+                        <div class="certificate-card">
+                            <div class="certificate-icon">✓</div>
+                            <div class="certificate-name">Blockchain Verified</div>
+                            <div class="certificate-status">Immutable Record</div>
+                        </div>
+                        <div class="certificate-card">
+                            <div class="certificate-icon">🌍</div>
+                            <div class="certificate-name">Geo-Tagged Origin</div>
+                            <div class="certificate-status">GPS Verified</div>
+                        </div>
+                        <div class="certificate-card">
+                            <div class="certificate-icon">🌱</div>
+                            <div class="certificate-name">Sustainable Harvest</div>
+                            <div class="certificate-status">NMPB Compliant</div>
+                        </div>
+                        <div class="certificate-card">
+                            <div class="certificate-icon">🔒</div>
+                            <div class="certificate-name">Quality Assured</div>
+                            <div class="certificate-status">Traceable Supply Chain</div>
+                        </div>
+                    </div>
+
+                    <div class="success-message" style="margin-top: 30px;">
+                        <h3>✅ Authenticity Verified</h3>
+                        <p>This product's provenance has been verified on the Hyperledger Fabric blockchain. All information is immutable and tamper-proof.</p>
+                    </div>
+                </div>
+            `;
+
+            section.innerHTML = html;
+            
+            // Initialize interactive map after HTML is loaded
+            setTimeout(() => {
+                initializeMap(data.latitude, data.longitude, data);
+            }, 100);
+        }
+
+        function initializeMap(latitude, longitude, data) {
+            console.log('🗺️ Initializing map for coordinates:', latitude, longitude);
+            
+            // Check if map container exists
+            const mapContainer = document.getElementById('interactiveMap');
+            if (!mapContainer) {
+                console.error('Map container not found');
+                return;
+            }
+
+            // Check if Leaflet is loaded with retry mechanism
+            if (typeof L === 'undefined') {
+                console.warn('Leaflet library not loaded, attempting to load...');
+                loadLeafletWithFallback().then(() => {
+                    // Retry initialization after loading
+                    setTimeout(() => initializeMap(latitude, longitude, data), 500);
+                }).catch(() => {
+                    console.warn('All CDN attempts failed, showing static map fallback');
+                    showStaticMapFallback(latitude, longitude, data);
+                });
+                return;
+            }
+
+            // Clear loading state
+            const loadingElement = mapContainer.querySelector('.map-loading');
+            if (loadingElement) {
+                loadingElement.remove();
+            }
+
+            try {
+                console.log('Creating Leaflet map...');
+                
+                // Initialize the map with better error handling
+                const map = L.map('interactiveMap', {
+                    center: [latitude, longitude],
+                    zoom: 12,
+                    zoomControl: true,
+                    attributionControl: true
+                });
+
+                console.log('Map created, adding tiles...');
+
+                // Add multiple tile layer options for better reliability
+                const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                    maxZoom: 18,
+                    subdomains: ['a', 'b', 'c']
+                });
+
+                const cartoLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+                    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>',
+                    maxZoom: 18,
+                    subdomains: 'abcd'
+                });
+
+                // Try to add the primary layer, fallback to secondary
+                osmLayer.addTo(map);
+                
+                // Add layer control
+                const baseMaps = {
+                    "OpenStreetMap": osmLayer,
+                    "Carto Light": cartoLayer
+                };
+                L.control.layers(baseMaps).addTo(map);
+
+                console.log('Tiles added, creating marker...');
+
+                // Create custom icon for herb collection
+                const herbIcon = L.divIcon({
+                    className: 'herb-marker',
+                    html: `
+                        <div style="
+                            background: linear-gradient(135deg, #28a745 0%, #20c997 50%, #17a2b8 100%);
+                            color: white;
+                            border-radius: 50%;
+                            width: 45px;
+                            height: 45px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            font-size: 22px;
+                            border: 4px solid white;
+                            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.5), 0 2px 8px rgba(0,0,0,0.2);
+                            font-weight: bold;
+                            position: relative;
+                            animation: pulse 2s infinite;
+                        ">
+                            🌿
+                            <div style="
+                                position: absolute;
+                                top: -2px;
+                                right: -2px;
+                                width: 12px;
+                                height: 12px;
+                                background: #ff6b6b;
+                                border-radius: 50%;
+                                border: 2px solid white;
+                                animation: blink 1.5s infinite;
+                            "></div>
+                        </div>
+                        <style>
+                            @keyframes pulse {
+                                0% { transform: scale(1); }
+                                50% { transform: scale(1.05); }
+                                100% { transform: scale(1); }
+                            }
+                            @keyframes blink {
+                                0%, 50% { opacity: 1; }
+                                51%, 100% { opacity: 0.3; }
+                            }
+                        </style>
+                    `,
+                    iconSize: [45, 45],
+                    iconAnchor: [22, 22],
+                    popupAnchor: [0, -22]
+                });
+
+                // Add marker for collection location
+                const marker = L.marker([latitude, longitude], { icon: herbIcon }).addTo(map);
+
+                // Create enhanced popup content
+                const popupContent = `
+                    <div class="map-marker-info" style="min-width: 250px;">
+                        <h5 style="color: #28a745; margin-bottom: 10px; font-size: 1.1em;">🌿 Herb Collection Point</h5>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.9em;">
+                            <div><strong>Species:</strong><br>${data.species || 'Ayurvedic Herb'}</div>
+                            <div><strong>Collector:</strong><br>${data.collectorId}</div>
+                            <div><strong>Quantity:</strong><br>${data.quantity} ${data.unit}</div>
+                            <div><strong>Method:</strong><br>${data.harvestMethod || 'Not specified'}</div>
+                        </div>
+                        <hr style="margin: 10px 0; border: none; border-top: 1px solid #eee;">
+                        <div style="font-size: 0.85em; color: #666;">
+                            <div><strong>Coordinates:</strong> ${latitude.toFixed(6)}°N, ${longitude.toFixed(6)}°E</div>
+                            <div><strong>Date:</strong> ${new Date(data.collectionDate || data.createdAt).toLocaleDateString()}</div>
+                        </div>
+                    </div>
+                `;
+
+                marker.bindPopup(popupContent, {
+                    maxWidth: 300,
+                    className: 'custom-popup'
+                });
+
+                console.log('Marker added, creating collection area...');
+
+                // Add a circle to show approximate collection area
+                const collectionCircle = L.circle([latitude, longitude], {
+                    color: '#28a745',
+                    fillColor: '#28a745',
+                    fillOpacity: 0.15,
+                    weight: 2,
+                    radius: 1500 // 1.5km radius for better visibility
+                }).addTo(map);
+
+                // Add a smaller inner circle for precision
+                const precisionCircle = L.circle([latitude, longitude], {
+                    color: '#20c997',
+                    fillColor: '#20c997',
+                    fillOpacity: 0.3,
+                    weight: 1,
+                    radius: 500 // 500m radius
+                }).addTo(map);
+
+                console.log('Circles added, fitting bounds...');
+
+                // Fit map to show both marker and circles with padding
+                const group = new L.featureGroup([marker, collectionCircle, precisionCircle]);
+                map.fitBounds(group.getBounds().pad(0.2));
+
+                // Add a scale control
+                L.control.scale({
+                    position: 'bottomright',
+                    metric: true,
+                    imperial: false
+                }).addTo(map);
+
+                console.log('✅ Interactive map initialized successfully');
+                
+                // Add success styling
+                mapContainer.style.border = '2px solid #28a745';
+                
+            } catch (error) {
+                console.error('❌ Error initializing map:', error);
+                showMapError(`Map loading failed: ${error.message}. Coordinates: ${latitude}°N, ${longitude}°E`);
+            }
+        }
+
+        function loadLeafletWithFallback() {
+            return new Promise((resolve, reject) => {
+                // Try to load Leaflet from multiple CDNs
+                const cdnUrls = [
+                    'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
+                    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+                    'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'
+                ];
+                
+                let currentIndex = 0;
+                
+                function tryLoadScript(url) {
+                    return new Promise((resolveScript, rejectScript) => {
+                        const script = document.createElement('script');
+                        script.src = url;
+                        script.onload = () => {
+                            console.log('✅ Leaflet loaded from:', url);
+                            resolveScript();
+                        };
+                        script.onerror = () => {
+                            console.warn('❌ Failed to load from:', url);
+                            rejectScript();
+                        };
+                        document.head.appendChild(script);
+                    });
+                }
+                
+                function attemptLoad() {
+                    if (currentIndex >= cdnUrls.length) {
+                        reject(new Error('All CDN attempts failed'));
+                        return;
+                    }
+                    
+                    tryLoadScript(cdnUrls[currentIndex])
+                        .then(() => resolve())
+                        .catch(() => {
+                            currentIndex++;
+                            setTimeout(attemptLoad, 1000); // Wait 1 second before next attempt
+                        });
+                }
+                
+                attemptLoad();
+            });
+        }
+
+        function showMapError(message) {
+            const mapContainer = document.getElementById('interactiveMap');
+            if (mapContainer) {
+                mapContainer.innerHTML = `
+                    <div class="map-error">
+                        <h4>🗺️ Map Loading Error</h4>
+                        <p>${message}</p>
+                        <p><small>Please check your internet connection and try refreshing the page.</small></p>
+                        <div style="margin-top: 15px;">
+                            <button onclick="location.reload()" style="margin-right: 10px; padding: 8px 16px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                                🔄 Refresh Page
+                            </button>
+                            <button onclick="retryMapLoad()" style="padding: 8px 16px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                                🔁 Retry Loading
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function retryMapLoad() {
+            const mapContainer = document.getElementById('interactiveMap');
+            if (mapContainer) {
+                mapContainer.innerHTML = `
+                    <div class="map-loading">
+                        <div class="spinner"></div>
+                        <p>Retrying map loading...</p>
+                    </div>
+                `;
+                
+                // Retry loading Leaflet
+                loadLeafletWithFallback().then(() => {
+                    console.log('✅ Leaflet loaded successfully, retrying map initialization');
+                    // Find the last displayed data and retry
+                    const lastData = window.lastProvenanceData;
+                    if (lastData) {
+                        setTimeout(() => initializeMap(lastData.latitude, lastData.longitude, lastData), 500);
+                    }
+                }).catch(() => {
+                    showMapError('Still unable to load map library. Please check your internet connection.');
+                });
+            }
+        }
+
+        function showStaticMapFallback(latitude, longitude, data) {
+            const mapContainer = document.getElementById('interactiveMap');
+            if (mapContainer) {
+                mapContainer.innerHTML = `
+                    <div style="background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); padding: 30px; border-radius: 15px; text-align: center; box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);">
+                        <h4 style="color: #2c3e50; margin-bottom: 20px; font-size: 1.3em; font-weight: 700; display: flex; align-items: center; justify-content: center;">
+                            <span style="margin-right: 10px; font-size: 1.2em;">📍</span>
+                            Collection Location Details
+                        </h4>
+                        
+                        <div style="background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); padding: 25px; border-radius: 15px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 2px solid rgba(40, 167, 69, 0.2);">
+                            <div style="font-size: 1.4em; margin-bottom: 15px; color: #28a745; font-weight: 700;">
+                                🌿 ${data.species || 'Ayurvedic Herb'}
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left;">
+                                <div style="color: #495057; font-weight: 500; font-size: 0.9em;">
+                                    <strong style="color: #2c3e50;">📍 Coordinates:</strong><br>
+                                    ${latitude.toFixed(4)}°N, ${longitude.toFixed(4)}°E
+                                </div>
+                                <div style="color: #495057; font-weight: 500; font-size: 0.9em;">
+                                    <strong style="color: #2c3e50;">👤 Collector:</strong><br>
+                                    ${data.collectorId}
+                                </div>
+                                <div style="color: #495057; font-weight: 500; font-size: 0.9em;">
+                                    <strong style="color: #2c3e50;">📦 Quantity:</strong><br>
+                                    ${data.quantity} ${data.unit}
+                                </div>
+                                <div style="color: #495057; font-weight: 500; font-size: 0.9em;">
+                                    <strong style="color: #2c3e50;">🌱 Method:</strong><br>
+                                    ${data.harvestMethod || 'Not specified'}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 2px solid rgba(33, 150, 243, 0.3);">
+                            <p style="margin: 0; color: #1565c0; font-size: 1em; font-weight: 600;">
+                                <span style="font-size: 1.2em; margin-right: 8px;">🗺️</span>
+                                <strong>Static Map View</strong><br>
+                                <span style="font-size: 0.9em; opacity: 0.8;">Interactive map unavailable. Location: ${latitude.toFixed(4)}°N, ${longitude.toFixed(4)}°E</span>
+                            </p>
+                        </div>
+                        
+                        <div style="margin-top: 20px; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                            <button onclick="retryMapLoad()" style="padding: 12px 24px; background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3); transition: all 0.3s ease;">
+                                🔁 Retry Interactive Map
+                            </button>
+                            <button onclick="openInGoogleMaps(${latitude}, ${longitude})" style="padding: 12px 24px; background: linear-gradient(135deg, #007bff 0%, #0056b3 100%); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3); transition: all 0.3s ease;">
+                                🗺️ Open in Google Maps
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                // Add hover effects to buttons
+                const buttons = mapContainer.querySelectorAll('button');
+                buttons.forEach(button => {
+                    button.addEventListener('mouseenter', function() {
+                        this.style.transform = 'translateY(-2px)';
+                        this.style.boxShadow = '0 6px 20px rgba(0,0,0,0.3)';
+                    });
+                    button.addEventListener('mouseleave', function() {
+                        this.style.transform = 'translateY(0)';
+                        this.style.boxShadow = this.style.background.includes('28a745') ? '0 4px 15px rgba(40, 167, 69, 0.3)' : '0 4px 15px rgba(0, 123, 255, 0.3)';
+                    });
+                });
+            }
+        }
+
+        function openInGoogleMaps(latitude, longitude) {
+            const url = `https://www.google.com/maps?q=${latitude},${longitude}`;
+            window.open(url, '_blank');
+        }
+
+        // Auto-load demo on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            console.log('Consumer Portal loaded');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Processing Portal - AyurChain</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 { color: #333; font-size: 2em; }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .card-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .form-textarea { min-height: 100px; resize: vertical; }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-right: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .table th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+            border-bottom: 2px solid #dee2e6;
+        }
+        .table td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .table tr:hover { background: #f8f9fa; }
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-info { background: #d1ecf1; color: #0c5460; }
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #28a745;
+        }
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #dc3545;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-value { font-size: 2.5em; font-weight: bold; }
+        .stat-label { font-size: 1em; opacity: 0.9; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚙️ Processing Management Portal</h1>
+            <div>
+                <button class="btn btn-secondary" onclick="window.location.href='/admin'">Dashboard</button>
+                <button class="btn btn-primary" onclick="loadData()">🔄 Refresh</button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalSteps">0</div>
+                <div class="stat-label">Total Steps</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="activeSteps">0</div>
+                <div class="stat-label">Active</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="completedSteps">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">➕ Add Processing Step</h2>
+            <form id="processingForm" onsubmit="submitProcessing(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Step ID *</label>
+                        <input type="text" class="form-input" id="stepId" required 
+                               placeholder="e.g., PROC_001">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Collection ID *</label>
+                        <select class="form-select" id="collectionId" required>
+                            <option value="">Select collection...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Process Type *</label>
+                        <select class="form-select" id="processType" required>
+                            <option value="">Select type...</option>
+                            <option value="cleaning">Cleaning</option>
+                            <option value="drying">Drying</option>
+                            <option value="grinding">Grinding</option>
+                            <option value="extraction">Extraction</option>
+                            <option value="packaging">Packaging</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Facility ID *</label>
+                        <input type="text" class="form-input" id="facilityId" required 
+                               placeholder="e.g., FAC_001">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Input Quantity *</label>
+                        <input type="number" class="form-input" id="inputQty" required step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Output Quantity *</label>
+                        <input type="number" class="form-input" id="outputQty" required step="0.1">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Process Parameters (JSON)</label>
+                    <textarea class="form-textarea" id="parameters" 
+                              placeholder='{"temperature":"60C","duration":"4h"}'></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <textarea class="form-textarea" id="notes"></textarea>
+                </div>
+                <div id="messageArea"></div>
+                <button type="submit" class="btn btn-primary">✅ Add Processing Step</button>
+                <button type="button" class="btn btn-secondary" onclick="resetForm()">🔄 Reset</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">📋 Processing Steps</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Collection</th>
+                        <th>Process Type</th>
+                        <th>Facility</th>
+                        <th>Input → Output</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="stepsTableBody">
+                    <tr><td colspan="7" style="text-align: center; padding: 20px;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            loadCollections();
+            loadData();
+            generateStepId();
+        });
+
+        function generateStepId() {
+            document.getElementById('stepId').value = 'PROC_' + Date.now();
+        }
+
+        async function loadCollections() {
+            try {
+                const response = await fetch('http://localhost:3000/api/collections');
+                const data = await response.json();
+                
+                if (data.success && data.data) {
+                    const select = document.getElementById('collectionId');
+                    select.innerHTML = '<option value="">Select collection...</option>';
+                    data.data.forEach(collection => {
+                        const option = document.createElement('option');
+                        option.value = collection.id;
+                        option.textContent = `${collection.id} - ${collection.species}`;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading collections:', error);
+            }
+        }
+
+        async function loadData() {
+            try {
+                const response = await fetch('http://localhost:3000/api/processing');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const steps = data.data || [];
+                    updateStats(steps);
+                    displaySteps(steps);
+                }
+            } catch (error) {
+                console.error('Error loading processing steps:', error);
+                document.getElementById('stepsTableBody').innerHTML = 
+                    '<tr><td colspan="7" style="text-align: center; color: #f44336;">Failed to load data</td></tr>';
+            }
+        }
+
+        function updateStats(steps) {
+            document.getElementById('totalSteps').textContent = steps.length;
+            document.getElementById('activeSteps').textContent = 
+                steps.filter(s => s.status === 'IN_PROGRESS' || s.status === 'ACTIVE').length;
+            document.getElementById('completedSteps').textContent = 
+                steps.filter(s => s.status === 'COMPLETED').length;
+        }
+
+        function displaySteps(steps) {
+            const tbody = document.getElementById('stepsTableBody');
+            
+            if (steps.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No processing steps yet</td></tr>';
+                return;
+            }
+
+            let html = '';
+            steps.forEach(step => {
+                html += `
+                    <tr>
+                        <td><code>${step.id}</code></td>
+                        <td>${step.collectionId || 'N/A'}</td>
+                        <td><strong>${step.processType || step.stepType || 'N/A'}</strong></td>
+                        <td>${step.facilityId || 'N/A'}</td>
+                        <td>${step.inputQuantity || 0} → ${step.outputQuantity || 0} ${step.unit || 'kg'}</td>
+                        <td><span class="badge badge-${step.status === 'COMPLETED' ? 'success' : 'warning'}">
+                            ${step.status || 'PENDING'}
+                        </span></td>
+                        <td>${new Date(step.createdAt).toLocaleDateString()}</td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        async function submitProcessing(event) {
+            event.preventDefault();
+            
+            let parameters = {};
+            try {
+                const paramText = document.getElementById('parameters').value.trim();
+                if (paramText) {
+                    parameters = JSON.parse(paramText);
+                }
+            } catch (e) {
+                showMessage('❌ Invalid JSON in parameters field', 'error');
+                return;
+            }
+
+            const stepData = {
+                id: document.getElementById('stepId').value,
+                collectionId: document.getElementById('collectionId').value,
+                processType: document.getElementById('processType').value,
+                facilityId: document.getElementById('facilityId').value,
+                inputQuantity: parseFloat(document.getElementById('inputQty').value),
+                outputQuantity: parseFloat(document.getElementById('outputQty').value),
+                unit: 'kg',
+                parameters: parameters,
+                notes: document.getElementById('notes').value,
+                status: 'COMPLETED',
+                startTime: new Date().toISOString(),
+                endTime: new Date().toISOString()
+            };
+
+            try {
+                const response = await fetch('http://localhost:3000/api/processing', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(stepData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('✅ Processing step added successfully!', 'success');
+                    resetForm();
+                    loadData();
+                } else {
+                    throw new Error(result.message || 'Failed to add step');
+                }
+            } catch (error) {
+                showMessage('❌ Error: ' + error.message, 'error');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('processingForm').reset();
+            generateStepId();
+        }
+
+        function showMessage(message, type) {
+            const messageArea = document.getElementById('messageArea');
+            const className = type === 'success' ? 'success-message' : 'error-message';
+            messageArea.innerHTML = `<div class="${className}">${message}</div>`;
+            setTimeout(() => { messageArea.innerHTML = ''; }, 5000);
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+

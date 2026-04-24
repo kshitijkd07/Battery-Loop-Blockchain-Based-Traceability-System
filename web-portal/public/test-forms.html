@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AyurChain - Forms Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .btn { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .btn:hover { background: #0056b3; }
+        .result { margin: 20px 0; padding: 15px; border: 1px solid #ddd; background: #f9f9f9; }
+        .form-group { margin: 10px 0; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>AyurChain - Forms Test (No JavaScript)</h1>
+    
+    <div class="result">
+        <h3>API Test Results:</h3>
+        <p><strong>Status:</strong> <span id="status">Click "Test API" button below</span></p>
+        <p><strong>Collections:</strong> <span id="collections">Unknown</span></p>
+        <p><strong>Last Test:</strong> <span id="lastTest">Never</span></p>
+    </div>
+
+    <div>
+        <h3>Test API Connection</h3>
+        <form action="http://localhost:3000/api/collections" method="GET" target="_blank">
+            <button class="btn" type="submit">Test API Connection (Opens in New Tab)</button>
+        </form>
+    </div>
+
+    <div>
+        <h3>Add New Collection</h3>
+        <form action="http://localhost:3000/api/collections" method="POST" target="_blank">
+            <div class="form-group">
+                <label for="id">Collection ID:</label>
+                <input type="text" id="id" name="id" value="COLL_FORM_001" required>
+            </div>
+            <div class="form-group">
+                <label for="collectorId">Collector ID:</label>
+                <input type="text" id="collectorId" name="collectorId" value="FARM_FORM" required>
+            </div>
+            <div class="form-group">
+                <label for="species">Species:</label>
+                <input type="text" id="species" name="species" value="Test Herb" required>
+            </div>
+            <div class="form-group">
+                <label for="latitude">Latitude:</label>
+                <input type="number" id="latitude" name="latitude" value="23.0225" step="0.0001" required>
+            </div>
+            <div class="form-group">
+                <label for="longitude">Longitude:</label>
+                <input type="number" id="longitude" name="longitude" value="72.5714" step="0.0001" required>
+            </div>
+            <div class="form-group">
+                <label for="quantity">Quantity:</label>
+                <input type="number" id="quantity" name="quantity" value="25" required>
+            </div>
+            <div class="form-group">
+                <label for="unit">Unit:</label>
+                <select id="unit" name="unit" required>
+                    <option value="kg">kg</option>
+                    <option value="g">g</option>
+                    <option value="lb">lb</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="harvestMethod">Harvest Method:</label>
+                <select id="harvestMethod" name="harvestMethod" required>
+                    <option value="cultivated">Cultivated</option>
+                    <option value="wild">Wild</option>
+                    <option value="organic">Organic</option>
+                </select>
+            </div>
+            <button class="btn" type="submit">Add Collection (Opens in New Tab)</button>
+        </form>
+    </div>
+
+    <div>
+        <h3>Instructions:</h3>
+        <ol>
+            <li><strong>Test API:</strong> Click "Test API Connection" to see if the API is working (opens in new tab)</li>
+            <li><strong>Add Data:</strong> Fill out the form and click "Add Collection" to add new data (opens in new tab)</li>
+            <li><strong>View Data:</strong> Go to <a href="/test-final" target="_blank">http://localhost:3001/test-final</a> to view all data</li>
+        </ol>
+    </div>
+
+    <div>
+        <h3>Quick Links:</h3>
+        <p><a href="/test-final" target="_blank">View Data (JavaScript Version)</a></p>
+        <p><a href="/fixed" target="_blank">Full Dashboard</a></p>
+        <p><a href="/forms" target="_blank">Add Data Forms</a></p>
+    </div>
+</body>
+</html>
+
+
+
+
+

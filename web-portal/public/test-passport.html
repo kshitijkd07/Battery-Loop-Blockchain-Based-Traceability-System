@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test FINAL-TEST-001 Passport</title>
+</head>
+<body>
+    <h1>Testing FINAL-TEST-001 Passport</h1>
+    <button onclick="testPassport()">Load Passport</button>
+    <div id="result"></div>
+
+    <script>
+        async function testPassport() {
+            try {
+                document.getElementById('result').innerHTML = 'Loading...';
+
+                console.log('Testing API connection...');
+
+                // First test basic connectivity
+                const testResponse = await fetch('http://localhost:3000/health');
+                console.log('Health check status:', testResponse.status);
+
+                if (!testResponse.ok) {
+                    throw new Error('API server not responding');
+                }
+
+                // Now test passport endpoint
+                const response = await fetch('http://localhost:3000/api/passports/FINALTEST001');
+                console.log('Passport response status:', response.status);
+
+                const data = await response.json();
+                console.log('Response data:', data);
+
+                if (data.success) {
+                    const passport = data.data;
+                    document.getElementById('result').innerHTML = `
+                        <h2>✅ Passport Loaded Successfully!</h2>
+                        <h3>Battery: ${passport.battery.batteryId}</h3>
+                        <p><strong>Model:</strong> ${passport.battery.model}</p>
+                        <p><strong>Chemistry:</strong> ${passport.battery.chemistry}</p>
+                        <p><strong>Capacity:</strong> ${passport.battery.capacityKwh} kWh</p>
+                        <p><strong>Status:</strong> ${passport.battery.currentStatus}</p>
+                        <p><strong>Location:</strong> ${passport.battery.location}</p>
+                        <p><strong>Manufacturing Date:</strong> ${new Date(passport.battery.manufacturingDate).toLocaleDateString()}</p>
+
+                        <h4>🔗 Supply Chain Events: ${passport.supplyChain.length}</h4>
+                        <div style="max-height: 200px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; margin: 10px 0;">
+                            ${passport.supplyChain.map(event =>
+                                `<div style="margin-bottom: 8px; padding: 5px; background: #f9f9f9; border-radius: 4px;">
+                                    <strong>${event.stage.replace('_', ' ')}</strong> -
+                                    ${new Date(event.timestamp).toLocaleDateString()}
+                                    ${event.location ? `<br><em>${event.location}</em>` : ''}
+                                </div>`
+                            ).join('')}
+                        </div>
+
+                        <h4>🤖 Health Assessments: ${passport.healthData.length}</h4>
+                        ${passport.healthData.length > 0 ? `
+                            <p><strong>Latest Health Score:</strong> ${passport.healthData[0].healthScore}%</p>
+                            <p><strong>Remaining Capacity:</strong> ${passport.healthData[0].remainingCapacity}%</p>
+                            <p><strong>Predicted Life:</strong> ${passport.healthData[0].aiPredictions?.remainingUsefulLife || 'N/A'} years</p>
+                        ` : '<p>No health data available</p>'}
+
+                        <h4>🏪 Marketplace Listings: ${passport.marketplace.length}</h4>
+                        ${passport.marketplace.length > 0 ? `
+                            <p><strong>Listing:</strong> ${passport.marketplace[0].title}</p>
+                            <p><strong>Price:</strong> ₹${passport.marketplace[0].price.toLocaleString()}</p>
+                            <p><strong>Condition:</strong> ${passport.marketplace[0].batteryCondition}</p>
+                            <p><strong>Status:</strong> ${passport.marketplace[0].status}</p>
+                        ` : '<p>No active marketplace listings</p>'}
+
+                        <h4>🔐 Blockchain Verification</h4>
+                        <p><strong>Status:</strong> ${passport.ledger.verificationStatus}</p>
+                        <p><strong>Blocks:</strong> ${passport.ledger.totalBlocks}</p>
+                        <p><strong>Hash:</strong> ${passport.ledger.currentHash.substring(0, 20)}...</p>
+                    `;
+                } else {
+                    document.getElementById('result').innerHTML = `<p style="color: red;">❌ API Error: ${data.message || 'Unknown error'}</p>`;
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                document.getElementById('result').innerHTML = `
+                    <p style="color: red;">❌ Network Error: ${error.message}</p>
+                    <p>Make sure both servers are running:</p>
+                    <ul>
+                        <li>API Server: http://localhost:3000</li>
+                        <li>Web Portal: http://localhost:3001</li>
+                    </ul>
+                    <p>Check browser console for detailed errors.</p>
+                `;
+            }
+        }
+
+        // Auto-test on page load
+        window.addEventListener('load', function() {
+            console.log('Page loaded, testing passport...');
+            testPassport();
+        });
+    </script>
+</body>
+</html>

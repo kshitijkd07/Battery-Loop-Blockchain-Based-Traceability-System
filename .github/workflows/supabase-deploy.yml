@@ -1,0 +1,53 @@
+name: Deploy to Supabase
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'supabase/**'
+      - 'api/**'
+      - '.github/workflows/supabase-deploy.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Supabase CLI
+      uses: supabase/setup-cli@v1
+      with:
+        version: latest
+
+    - name: Link Supabase project
+      run: supabase link --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
+
+    - name: Deploy database migrations
+      run: supabase db push --include-all
+
+    - name: Reset database with seed data
+      run: supabase db reset --linked
+
+    - name: Deploy Edge Functions
+      run: supabase functions deploy --no-verify-jwt
+
+    - name: Run health check
+      run: |
+        sleep 10
+        curl -f https://$SUPABASE_PROJECT_REF.supabase.co/functions/v1/api/health || exit 1
+
+    - name: Notify deployment status
+      if: always()
+      run: |
+        if [ ${{ job.status }} == 'success' ]; then
+          echo "✅ Deployment successful!"
+          echo "🌐 App URL: https://$SUPABASE_PROJECT_REF.supabase.co"
+        else
+          echo "❌ Deployment failed!"
+          exit 1
+        fi
+
+

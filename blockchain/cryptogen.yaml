@@ -1,0 +1,34 @@
+---
+OrdererOrgs:
+  - Name: Orderer
+    Domain: ayurchain.com
+    Specs:
+      - Hostname: orderer
+
+PeerOrgs:
+  - Name: FarmersCoop
+    Domain: farmerscoop.ayurchain.com
+    Template:
+      Count: 1
+    Users:
+      Count: 1
+
+  - Name: Processors
+    Domain: processors.ayurchain.com
+    Template:
+      Count: 1
+    Users:
+      Count: 1
+
+  - Name: Labs
+    Domain: labs.ayurchain.com
+    Template:
+      Count: 1
+    Users:
+      Count: 1
+
+
+
+
+
+

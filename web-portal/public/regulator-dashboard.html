@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B-LOOP - CPCB Regulator Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f5f7fa; }
+        .header { background: #667eea; color: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .btn { background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin: 5px; }
+        .compliance-good { color: #28a745; }
+        .compliance-warning { color: #ffc107; }
+        .compliance-critical { color: #dc3545; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #f8f9fa; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📊 B-LOOP CPCB Regulator Dashboard</h1>
+        <p>EPR Compliance Monitoring & Industry Oversight</p>
+    </div>
+
+    <div class="card">
+        <h3>🏛️ Industry Overview</h3>
+        <p>Total OEMs: 12 | Active Collectors: 8 | Licensed Recyclers: 5</p>
+        <p>National EPR Compliance: <span class="compliance-good">78%</span></p>
+    </div>
+
+    <div class="card">
+        <h3>📈 EPR Compliance Status</h3>
+        <table>
+            <tr><th>OEM</th><th>Collection Rate</th><th>Recycling Rate</th><th>Status</th><th>Actions</th></tr>
+            <tr><td>Tata Motors</td><td>85%</td><td>92%</td><td class="compliance-good">Compliant</td><td><button class="btn">View Report</button></td></tr>
+            <tr><td>Mahindra</td><td>72%</td><td>88%</td><td class="compliance-warning">Warning</td><td><button class="btn">Send Notice</button></td></tr>
+            <tr><td>Ola Electric</td><td>45%</td><td>65%</td><td class="compliance-critical">Non-Compliant</td><td><button class="btn">Issue Penalty</button></td></tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>🔍 Audit & Enforcement</h3>
+        <p>Pending Audits: 3 | Active Investigations: 1</p>
+        <button class="btn">Schedule Audit</button>
+        <button class="btn">View Certificates</button>
+        <button class="btn">Regulatory Reports</button>
+    </div>
+
+    <div class="card">
+        <h3>📋 Recent Activities</h3>
+        <ul>
+            <li>EPR Certificate issued to ABC Recycling (BATT-2025-001)</li>
+            <li>Compliance audit completed for Tata Motors</li>
+            <li>Collection target reminder sent to Ola Electric</li>
+        </ul>
+    </div>
+
+    <a href="/" style="color: #667eea;">← Back to B-LOOP Home</a>
+</body>
+</html>
+
+
+
+

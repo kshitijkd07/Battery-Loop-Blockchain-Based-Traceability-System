@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AyurChain - Collector DApp</title>
+    <!-- Include translations and voice support -->
+    <script src="/js/translations.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .app-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .app-header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .app-header h1 {
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .app-header .subtitle {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .status-bar {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .status-item {
+            text-align: center;
+        }
+
+        .status-icon {
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+
+        .status-label {
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        .status-value {
+            font-weight: bold;
+            color: #43e97b;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #43e97b;
+        }
+
+        .language-switcher {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+        }
+
+        .language-switcher select {
+            background: white;
+            border: 2px solid #43e97b;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+        }
+
+        .voice-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .voice-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .voice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .voice-btn.listening {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .voice-feedback {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            z-index: 2000;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .form-field-voice {
+            position: relative;
+        }
+
+        .form-field-voice .voice-icon {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #43e97b;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .form-field-voice .voice-icon:hover {
+            background: #38d9a9;
+        }
+
+        .form-field-voice .voice-icon.listening {
+            background: #ff6b6b;
+            animation: pulse 1s infinite;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #43e97b;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            background: white;
+        }
+
+        .gps-card {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .gps-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .gps-status {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .gps-coords {
+            font-family: monospace;
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            margin-bottom: 15px;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #dc3545;
+            margin-bottom: 15px;
+        }
+
+        .info-message {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #17a2b8;
+            margin-bottom: 15px;
+        }
+
+        .collection-history {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #43e97b;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .history-species {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .history-date {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .history-details {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .offline-indicator {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: #ffc107;
+            color: #333;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #43e97b;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .sync-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+            border: none;
+            font-size: 1.5em;
+            box-shadow: 0 5px 15px rgba(67, 233, 123, 0.4);
+            cursor: pointer;
+            display: none;
+        }
+
+        .sync-button.show {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .app-header h1 {
+                font-size: 1.5em;
+            }
+            
+            .main-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Language Switcher -->
+    <div class="language-switcher">
+        <select id="languageSelect" onchange="changeLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="mr">मराठी</option>
+            <option value="pa">ਪੰਜਾਬੀ</option>
+            <option value="ta">தமிழ்</option>
+            <option value="te">తెలుగు</option>
+            <option value="bn">বাংলা</option>
+            <option value="gu">ગુજરાતી</option>
+        </select>
+    </div>
+
+    <div class="offline-indicator" id="offlineIndicator" style="display: none;">
+        📡 Offline Mode
+    </div>
+
+    <div class="app-container">
+        <div class="app-header">
+            <h1 data-translate="title">🌿 AyurChain Collector</h1>
+            <p class="subtitle" data-translate="subtitle">Record Collection Events On-Chain</p>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-icon">📊</div>
+                <div class="status-label">Today</div>
+                <div class="status-value" id="todayCount">0</div>
+            </div>
+            <div class="status-item">
+                <div class="status-icon">📦</div>
+                <div class="status-label">Total</div>
+                <div class="status-value" id="totalCount">0</div>
+            </div>
+            <div class="status-item">
+                <div class="status-icon">🔗</div>
+                <div class="status-label">Network</div>
+                <div class="status-value" id="networkStatus">...</div>
+            </div>
+        </div>
+
+        <div class="main-card">
+            <h2 class="section-title">📍 GPS Location</h2>
+            
+        <!-- Voice Controls -->
+        <div class="voice-controls">
+            <button class="voice-btn" id="voiceBtn" onclick="toggleVoiceInput()" data-translate="voiceInput">
+                🎤 Voice Input
+            </button>
+            <button class="voice-btn" onclick="clearForm()" data-translate="voiceCommands.clear">
+                🗑️ Clear Form
+            </button>
+            <button class="voice-btn" onclick="submitCollection()" data-translate="voiceCommands.submit">
+                ✅ Submit Collection
+            </button>
+        </div>
+            
+            <div class="gps-card">
+                <div class="gps-icon">🛰️</div>
+                <div class="gps-status" id="gpsStatus">Tap to Get Location</div>
+                <div class="gps-coords" id="gpsCoords">
+                    Latitude: -- <br>
+                    Longitude: --
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" onclick="getLocation()">
+                📍 Get Current Location
+            </button>
+        </div>
+
+        <div class="main-card">
+            <h2 class="section-title">🌱 Collection Details</h2>
+            
+            <form id="collectionForm" onsubmit="submitCollection(event)">
+                <div class="form-group">
+                    <label class="form-label">Collection ID *</label>
+                    <input type="text" class="form-input" id="collectionId" required 
+                           placeholder="Auto-generated" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" data-translate="collectorId">Collector ID *</label>
+                    <div class="form-field-voice">
+                        <input type="text" class="form-input" id="collectorId" required 
+                               value="COLLECTOR_001" placeholder="Enter your collector ID">
+                        <button type="button" class="voice-icon" onclick="startVoiceInput('collectorId')" title="Voice Input">🎤</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" data-translate="species">Species *</label>
+                    <select class="form-select" id="species" required>
+                        <option value="" data-translate="selectSpecies">Select species</option>
+                        <option value="Ashwagandha">Ashwagandha</option>
+                        <option value="Turmeric">Turmeric</option>
+                        <option value="Brahmi">Brahmi</option>
+                        <option value="Tulsi">Tulsi</option>
+                        <option value="Amla">Amla</option>
+                        <option value="Neem">Neem</option>
+                        <option value="Guduchi">Guduchi</option>
+                        <option value="Shatavari">Shatavari</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" data-translate="quantity">Quantity *</label>
+                    <div class="form-field-voice">
+                        <input type="number" class="form-input" id="quantity" required 
+                               placeholder="Enter quantity" min="0" step="0.1">
+                        <button type="button" class="voice-icon" onclick="startVoiceInput('quantity')" title="Voice Input">🎤</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" data-translate="unit">Unit *</label>
+                    <select class="form-select" id="unit" required>
+                        <option value="kg" data-translate="units.kg">Kilograms (kg)</option>
+                        <option value="g" data-translate="units.g">Grams (g)</option>
+                        <option value="lb" data-translate="units.lbs">Pounds (lb)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" data-translate="harvestMethod">Harvest Method *</label>
+                    <select class="form-select" id="harvestMethod" required>
+                        <option value="" data-translate="selectMethod">Select method</option>
+                        <option value="cultivated" data-translate="harvestMethods.cultivated">Cultivated</option>
+                        <option value="wild" data-translate="harvestMethods.wild">Wild Collection</option>
+                        <option value="organic" data-translate="harvestMethods.organic">Organic Certified</option>
+                    </select>
+                </div>
+
+                <div id="messageArea"></div>
+
+                <button type="submit" class="btn btn-primary" id="submitBtn" data-translate="submitCollection">
+                    ✅ Record Collection Event
+                </button>
+                
+                <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                    🔄 Reset Form
+                </button>
+            </form>
+        </div>
+
+        <div class="main-card">
+            <h2 class="section-title">📜 Recent Collections</h2>
+            <div class="collection-history" id="collectionHistory">
+                <div class="info-message">
+                    No collections recorded yet. Start by adding your first collection above.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="sync-button" id="syncButton" onclick="syncOfflineData()">
+        ⬆️
+    </button>
+
+    <script>
+        let currentLocation = null;
+        let offlineQueue = [];
+        let collections = [];
+
+        // Auto-generate collection ID
+        function generateCollectionId() {
+            return 'COLL_' + Date.now();
+        }
+
+        // Initialize the app
+        window.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('collectionId').value = generateCollectionId();
+            checkNetworkStatus();
+            loadStoredCollections();
+            updateStats();
+            
+            // Check network status immediately and periodically
+            checkNetworkStatus();
+            setInterval(checkNetworkStatus, 30000);
+        });
+
+        function checkNetworkStatus() {
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', 'http://localhost:3000/health', true);
+            xhr.timeout = 5000; // 5 second timeout
+            
+            xhr.onload = function() {
+                console.log('Health check response:', xhr.status, xhr.statusText);
+                console.log('Health check response text:', xhr.responseText);
+                
+                if (xhr.status === 200) {
+                    try {
+                        const result = JSON.parse(xhr.responseText);
+                        console.log('Health check parsed result:', result);
+                        
+                        if (result.status === 'healthy') {
+                            document.getElementById('networkStatus').textContent = 'Online';
+                            document.getElementById('networkStatus').style.color = '#43e97b';
+                            document.getElementById('offlineIndicator').style.display = 'none';
+                            
+                            // Try to sync offline data
+                            if (offlineQueue.length > 0) {
+                                document.getElementById('syncButton').classList.add('show');
+                            }
+                        } else {
+                            throw new Error('Health check failed');
+                        }
+                    } catch (parseError) {
+                        console.error('Health check parse error:', parseError);
+                        document.getElementById('networkStatus').textContent = 'Offline';
+                        document.getElementById('networkStatus').style.color = '#f44336';
+                        document.getElementById('offlineIndicator').style.display = 'block';
+                    }
+                } else {
+                    console.error('Health check failed with status:', xhr.status);
+                    document.getElementById('networkStatus').textContent = 'Offline';
+                    document.getElementById('networkStatus').style.color = '#f44336';
+                    document.getElementById('offlineIndicator').style.display = 'block';
+                }
+            };
+            
+            xhr.onerror = function() {
+                console.error('Health check network error');
+                document.getElementById('networkStatus').textContent = 'Offline';
+                document.getElementById('networkStatus').style.color = '#f44336';
+                document.getElementById('offlineIndicator').style.display = 'block';
+            };
+            
+            xhr.ontimeout = function() {
+                console.error('Health check timeout');
+                document.getElementById('networkStatus').textContent = 'Offline';
+                document.getElementById('networkStatus').style.color = '#f44336';
+                document.getElementById('offlineIndicator').style.display = 'block';
+            };
+            
+            xhr.send();
+        }
+
+        function getLocation() {
+            if (!navigator.geolocation) {
+                showMessage('GPS not supported by your device', 'error');
+                return;
+            }
+
+            document.getElementById('gpsStatus').textContent = 'Getting location...';
+            
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    currentLocation = {
+                        latitude: position.coords.latitude,
+                        longitude: position.coords.longitude,
+                        accuracy: position.coords.accuracy
+                    };
+                    
+                    document.getElementById('gpsStatus').textContent = '✅ Location Acquired';
+                    document.getElementById('gpsCoords').innerHTML = `
+                        Latitude: ${currentLocation.latitude.toFixed(6)}°<br>
+                        Longitude: ${currentLocation.longitude.toFixed(6)}°<br>
+                        Accuracy: ±${currentLocation.accuracy.toFixed(0)}m
+                    `;
+                    
+                    showMessage('GPS location captured successfully!', 'success');
+                },
+                (error) => {
+                    showMessage('Unable to get location: ' + error.message, 'error');
+                    document.getElementById('gpsStatus').textContent = '❌ Location Failed';
+                }
+            );
+        }
+
+        async function submitCollection(event) {
+            event.preventDefault();
+            
+            if (!currentLocation) {
+                showMessage('Please capture GPS location first!', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Submitting...';
+
+            const collectionData = {
+                id: document.getElementById('collectionId').value,
+                collectorId: document.getElementById('collectorId').value,
+                species: document.getElementById('species').value,
+                latitude: currentLocation.latitude,
+                longitude: currentLocation.longitude,
+                quantity: parseFloat(document.getElementById('quantity').value),
+                unit: document.getElementById('unit').value,
+                harvestMethod: document.getElementById('harvestMethod').value
+            };
+
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', 'http://localhost:3000/api/collections', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.timeout = 10000; // 10 second timeout
+            
+            xhr.onload = function() {
+                console.log('Response received:', xhr.status, xhr.statusText);
+                console.log('Response text:', xhr.responseText);
+                
+                if (xhr.status === 200 || xhr.status === 201) {
+                    try {
+                        const result = JSON.parse(xhr.responseText);
+                        console.log('Parsed result:', result);
+                        
+                        if (result.success) {
+                            showMessage('✅ Collection recorded on blockchain!', 'success');
+                            
+                            // Add to local storage with blockchain info
+                            const collectionWithBlockchain = {
+                                ...collectionData,
+                                id: result.data.id,
+                                blockchainStored: result.data.blockchainStored,
+                                transactionId: result.data.transactionId
+                            };
+                            
+                            collections.unshift(collectionWithBlockchain);
+                            saveCollections();
+                            updateHistory();
+                            updateStats();
+                            
+                            // Reset form
+                            resetForm();
+                        } else {
+                            console.error('API returned success=false:', result);
+                            showMessage('⚠️ API error: ' + (result.message || 'Unknown error'), 'info');
+                            saveOffline(collectionData);
+                        }
+                    } catch (parseError) {
+                        console.error('Parse error:', parseError);
+                        console.error('Response text:', xhr.responseText);
+                        showMessage('⚠️ Response parsing error. Saved offline.', 'info');
+                        saveOffline(collectionData);
+                    }
+                } else {
+                    console.error('Server error:', xhr.status, xhr.statusText);
+                    console.error('Response text:', xhr.responseText);
+                    showMessage('⚠️ Server error (' + xhr.status + '). Saved offline.', 'info');
+                    saveOffline(collectionData);
+                }
+                
+                submitBtn.disabled = false;
+                submitBtn.textContent = '✅ Record Collection Event';
+            };
+            
+            xhr.onerror = function() {
+                console.error('Network error');
+                showMessage('⚠️ Network unavailable. Saved offline.', 'info');
+                saveOffline(collectionData);
+                
+                submitBtn.disabled = false;
+                submitBtn.textContent = '✅ Record Collection Event';
+            };
+            
+            xhr.ontimeout = function() {
+                console.error('Request timeout');
+                showMessage('⚠️ Request timeout. Saved offline.', 'info');
+                saveOffline(collectionData);
+                
+                submitBtn.disabled = false;
+                submitBtn.textContent = '✅ Record Collection Event';
+            };
+            
+            xhr.send(JSON.stringify(collectionData));
+            
+            function saveOffline(data) {
+                // Save to offline queue
+                offlineQueue.push(data);
+                localStorage.setItem('offlineQueue', JSON.stringify(offlineQueue));
+                
+                // Add to local storage
+                collections.unshift(data);
+                saveCollections();
+                updateHistory();
+                updateStats();
+                
+                // Show sync button
+                document.getElementById('syncButton').classList.add('show');
+                
+                // Reset form
+                resetForm();
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('collectionForm').reset();
+            document.getElementById('collectionId').value = generateCollectionId();
+            currentLocation = null;
+            document.getElementById('gpsStatus').textContent = 'Tap to Get Location';
+            document.getElementById('gpsCoords').innerHTML = 'Latitude: -- <br> Longitude: --';
+        }
+
+        function saveCollections() {
+            localStorage.setItem('collections', JSON.stringify(collections));
+        }
+
+        function loadStoredCollections() {
+            const stored = localStorage.getItem('collections');
+            if (stored) {
+                collections = JSON.parse(stored);
+                updateHistory();
+            }
+            
+            const storedQueue = localStorage.getItem('offlineQueue');
+            if (storedQueue) {
+                offlineQueue = JSON.parse(storedQueue);
+                if (offlineQueue.length > 0) {
+                    document.getElementById('syncButton').classList.add('show');
+                }
+            }
+        }
+
+        function updateHistory() {
+            const historyDiv = document.getElementById('collectionHistory');
+            
+            if (collections.length === 0) {
+                historyDiv.innerHTML = '<div class="info-message">No collections recorded yet.</div>';
+                return;
+            }
+
+            let html = '';
+            collections.slice(0, 10).forEach(item => {
+                html += `
+                    <div class="history-item">
+                        <div class="history-header">
+                            <span class="history-species">${item.species}</span>
+                            <span class="history-date">${new Date(item.timestamp).toLocaleDateString()}</span>
+                        </div>
+                        <div class="history-details">
+                            ${item.quantity} ${item.unit} | ${item.harvestMethod} | ID: ${item.id}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            historyDiv.innerHTML = html;
+        }
+
+        function updateStats() {
+            const today = new Date().toDateString();
+            const todayCollections = collections.filter(c => 
+                new Date(c.timestamp).toDateString() === today
+            );
+            
+            document.getElementById('todayCount').textContent = todayCollections.length;
+            document.getElementById('totalCount').textContent = collections.length;
+        }
+
+        function syncOfflineData() {
+            if (offlineQueue.length === 0) {
+                showMessage('No offline data to sync', 'info');
+                return;
+            }
+
+            const syncBtn = document.getElementById('syncButton');
+            syncBtn.textContent = '⏳';
+            
+            let synced = 0;
+            const total = offlineQueue.length;
+            let completed = 0;
+
+            function syncNext() {
+                if (completed >= offlineQueue.length) {
+                    localStorage.setItem('offlineQueue', JSON.stringify(offlineQueue));
+                    
+                    if (offlineQueue.length === 0) {
+                        syncBtn.classList.remove('show');
+                        showMessage(`✅ Successfully synced ${synced}/${total} records!`, 'success');
+                    } else {
+                        syncBtn.textContent = '⬆️';
+                        showMessage(`⚠️ Synced ${synced}/${total}. ${offlineQueue.length} remaining.`, 'info');
+                    }
+                    return;
+                }
+
+                const index = offlineQueue.length - 1 - completed;
+                const data = offlineQueue[index];
+                
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', 'http://localhost:3000/api/collections', true);
+                xhr.setRequestHeader('Content-Type', 'application/json');
+                xhr.timeout = 10000;
+                
+                xhr.onload = function() {
+                    if (xhr.status === 200 || xhr.status === 201) {
+                        offlineQueue.splice(index, 1);
+                        synced++;
+                    }
+                    completed++;
+                    syncNext();
+                };
+                
+                xhr.onerror = function() {
+                    completed++;
+                    syncNext();
+                };
+                
+                xhr.ontimeout = function() {
+                    completed++;
+                    syncNext();
+                };
+                
+                xhr.send(JSON.stringify(data));
+            }
+            
+            syncNext();
+        }
+
+        // Multilingual and Voice Support Functions
+        function changeLanguage(langCode) {
+            if (window.languageManager) {
+                window.languageManager.setLanguage(langCode);
+                localStorage.setItem('ayurchain_language', langCode);
+            }
+        }
+
+        function startVoiceInput(fieldId) {
+            if (window.voiceManager) {
+                const field = document.getElementById(fieldId);
+                window.voiceManager.startListening(field);
+            }
+        }
+
+        function toggleVoiceInput() {
+            if (window.voiceManager) {
+                if (window.voiceManager.isListening) {
+                    window.voiceManager.stopListening();
+                } else {
+                    window.voiceManager.startListening();
+                }
+            }
+        }
+
+        function clearForm() {
+            document.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(field => {
+                if (!field.readOnly) {
+                    field.value = '';
+                }
+            });
+            document.querySelectorAll('select').forEach(select => {
+                select.selectedIndex = 0;
+            });
+            
+            if (window.voiceManager) {
+                window.voiceManager.showVoiceFeedback('Form cleared');
+            }
+        }
+
+        // Initialize language and voice support
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Initializing AyurChain Collector...');
+            
+            // Wait a bit for scripts to load
+            setTimeout(() => {
+                // Set saved language or detect browser language
+                const savedLang = localStorage.getItem('ayurchain_language');
+                const languageSelect = document.getElementById('languageSelect');
+                
+                if (savedLang && window.languageManager) {
+                    console.log('Setting saved language:', savedLang);
+                    languageSelect.value = savedLang;
+                    window.languageManager.setLanguage(savedLang);
+                } else if (window.languageManager) {
+                    console.log('Using detected language:', window.languageManager.currentLanguage);
+                    languageSelect.value = window.languageManager.currentLanguage;
+                } else {
+                    console.warn('Language manager not available');
+                }
+
+                // Add data-translate attributes to elements that need translation
+                document.querySelectorAll('h1').forEach(el => {
+                    if (el.textContent.includes('AyurChain Collector')) {
+                        el.setAttribute('data-translate', 'title');
+                    }
+                });
+                
+                document.querySelectorAll('.subtitle').forEach(el => {
+                    el.setAttribute('data-translate', 'subtitle');
+                });
+
+                // Update UI with translations
+                if (window.languageManager) {
+                    window.languageManager.updateUI();
+                }
+                
+                // Check voice manager availability
+                if (window.voiceManager) {
+                    console.log('Voice manager available');
+                } else {
+                    console.warn('Voice manager not available yet');
+                }
+            }, 500);
+        });
+
+        function showMessage(message, type) {
+            const messageArea = document.getElementById('messageArea');
+            const className = type === 'success' ? 'success-message' : 
+                            type === 'error' ? 'error-message' : 'info-message';
+            
+            messageArea.innerHTML = `<div class="${className}">${message}</div>`;
+            
+            setTimeout(() => {
+                messageArea.innerHTML = '';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
+

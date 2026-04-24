@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Diagnostic - AyurChain</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .warning { background: #fff3cd; color: #856404; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        .diagnostic-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Network Diagnostic Tool</h1>
+        <p>This tool helps diagnose "HTTP 0" errors and network connectivity issues.</p>
+        
+        <button onclick="runDiagnostic()">🔍 Run Diagnostic</button>
+        <button onclick="clearResults()">🗑️ Clear Results</button>
+        
+        <div id="results"></div>
+        
+        <div class="diagnostic-info">
+            <h3>Browser Information:</h3>
+            <div id="browserInfo"></div>
+        </div>
+    </div>
+
+    <script>
+        function addResult(message, type = 'info') {
+            const resultsDiv = document.getElementById('results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${type}`;
+            resultDiv.textContent = message;
+            resultsDiv.appendChild(resultDiv);
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+
+        function displayBrowserInfo() {
+            const browserInfo = document.getElementById('browserInfo');
+            browserInfo.innerHTML = `
+                <strong>User Agent:</strong> ${navigator.userAgent}<br>
+                <strong>Platform:</strong> ${navigator.platform}<br>
+                <strong>Language:</strong> ${navigator.language}<br>
+                <strong>Online Status:</strong> ${navigator.onLine ? 'Online' : 'Offline'}<br>
+                <strong>Protocol:</strong> ${window.location.protocol}<br>
+                <strong>Host:</strong> ${window.location.host}<br>
+                <strong>Cookies Enabled:</strong> ${navigator.cookieEnabled ? 'Yes' : 'No'}<br>
+                <strong>Do Not Track:</strong> ${navigator.doNotTrack || 'Not set'}
+            `;
+        }
+
+        async function testMethod(methodName, testFunction) {
+            addResult(`Testing ${methodName}...`, 'info');
+            try {
+                const result = await testFunction();
+                addResult(`✅ ${methodName}: ${result}`, 'success');
+                return true;
+            } catch (error) {
+                addResult(`❌ ${methodName}: ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        async function testXMLHttpRequest() {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open('GET', 'http://localhost:3000/health', true);
+                xhr.timeout = 5000;
+                
+                xhr.onreadystatechange = function() {
+                    if (xhr.readyState === 4) {
+                        if (xhr.status === 0) {
+                            reject(new Error('HTTP 0 - Network error or CORS issue'));
+                        } else if (xhr.status >= 200 && xhr.status < 300) {
+                            resolve(`Success (${xhr.status})`);
+                        } else {
+                            reject(new Error(`HTTP ${xhr.status}: ${xhr.statusText}`));
+                        }
+                    }
+                };
+                
+                xhr.onerror = function() {
+                    reject(new Error('Network error'));
+                };
+                
+                xhr.ontimeout = function() {
+                    reject(new Error('Request timeout'));
+                };
+                
+                xhr.send();
+            });
+        }
+
+        async function testFetchAPI() {
+            try {
+                const response = await fetch('http://localhost:3000/health', {
+                    method: 'GET',
+                    mode: 'cors',
+                    cache: 'no-cache'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                return `Success (${response.status}) - ${data.status}`;
+            } catch (error) {
+                throw new Error(`Fetch error: ${error.message}`);
+            }
+        }
+
+        async function testImageLoad() {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve('Image loaded successfully');
+                img.onerror = () => reject(new Error('Image load failed'));
+                img.src = 'http://localhost:3001/health?t=' + Date.now();
+            });
+        }
+
+        async function testWebSocket() {
+            return new Promise((resolve, reject) => {
+                const ws = new WebSocket('ws://localhost:3000');
+                const timeout = setTimeout(() => {
+                    ws.close();
+                    reject(new Error('WebSocket connection timeout'));
+                }, 5000);
+                
+                ws.onopen = function() {
+                    clearTimeout(timeout);
+                    ws.close();
+                    resolve('WebSocket connection successful');
+                };
+                
+                ws.onerror = function() {
+                    clearTimeout(timeout);
+                    reject(new Error('WebSocket connection failed'));
+                };
+            });
+        }
+
+        async function testCORS() {
+            try {
+                // Test preflight request
+                const response = await fetch('http://localhost:3000/health', {
+                    method: 'OPTIONS',
+                    headers: {
+                        'Access-Control-Request-Method': 'GET',
+                        'Access-Control-Request-Headers': 'Content-Type'
+                    }
+                });
+                
+                return `CORS preflight: ${response.status}`;
+            } catch (error) {
+                throw new Error(`CORS test failed: ${error.message}`);
+            }
+        }
+
+        async function runDiagnostic() {
+            clearResults();
+            displayBrowserInfo();
+            
+            addResult('🔍 Starting network diagnostic...', 'info');
+            addResult('This will test multiple connection methods to identify the issue.', 'info');
+            
+            const tests = [
+                { name: 'XMLHttpRequest', test: testXMLHttpRequest },
+                { name: 'Fetch API', test: testFetchAPI },
+                { name: 'Image Loading', test: testImageLoad },
+                { name: 'WebSocket', test: testWebSocket },
+                { name: 'CORS Preflight', test: testCORS }
+            ];
+            
+            let successCount = 0;
+            
+            for (const test of tests) {
+                const success = await testMethod(test.name, test.test);
+                if (success) successCount++;
+            }
+            
+            addResult('📊 Diagnostic Summary:', 'info');
+            if (successCount === tests.length) {
+                addResult('🎉 All tests passed! Network connectivity is working.', 'success');
+            } else if (successCount > 0) {
+                addResult(`⚠️ Partial success: ${successCount}/${tests.length} tests passed.`, 'warning');
+                addResult('💡 Try using a different browser or check your network settings.', 'warning');
+            } else {
+                addResult('❌ All tests failed. Check if servers are running and accessible.', 'error');
+                addResult('🔧 Try: 1) Check server status 2) Disable browser extensions 3) Try incognito mode', 'error');
+            }
+        }
+
+        // Auto-run diagnostic when page loads
+        window.addEventListener('DOMContentLoaded', function() {
+            displayBrowserInfo();
+        });
+    </script>
+</body>
+</html>

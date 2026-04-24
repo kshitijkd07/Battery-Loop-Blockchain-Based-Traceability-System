@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B-LOOP - Dual Marketplace</title>
+    <script src="/config.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #065f46 0%, #064e3b 50%, #022c22 100%);
+            color: white;
+            padding: 30px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 30%, rgba(5, 150, 105, 0.1) 0%, transparent 50%);
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .nav {
+            background: white;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav a {
+            color: #667eea;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .nav a:hover, .nav a.active {
+            background: #f0f0f0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .marketplace-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .marketplace-title {
+            font-size: 2em;
+            color: #2c3e50;
+        }
+
+        .market-toggle {
+            display: flex;
+            gap: 10px;
+        }
+
+        .toggle-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+            color: #666;
+        }
+
+        .filter-group select, .filter-group input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        .listings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .listing-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .listing-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+        }
+
+        .listing-image {
+            height: 180px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3em;
+        }
+
+        .listing-content {
+            padding: 20px;
+        }
+
+        .listing-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .listing-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .listing-price {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .listing-condition {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .condition-excellent {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .condition-good {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .condition-fair {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .listing-details {
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .listing-details div {
+            margin-bottom: 3px;
+        }
+
+        .listing-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            flex: 1;
+            margin: 0 2px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+            box-shadow: 0 4px 15px rgba(5, 150, 105, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #047857, #065f46);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(5, 150, 105, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #4b5563, #374151);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: white;
+            box-shadow: 0 4px 15px rgba(22, 163, 74, 0.3);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #15803d, #166534);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(22, 163, 74, 0.4);
+        }
+
+        .stats-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7em;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        .badge-eol {
+            background: #dc3545;
+            color: white;
+        }
+
+        .badge-second-life {
+            background: #28a745;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        @media (max-width: 768px) {
+            .nav {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .listings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div style="position: relative; z-index: 1; text-align: center;">
+            <h1 style="font-size: 2.5em; font-weight: 300; margin-bottom: 10px;">⚡ B-LOOP Energy Marketplace</h1>
+            <div class="subtitle" style="font-size: 1.2em; opacity: 0.9; font-weight: 400;">Second-Life Battery Trading & Energy Asset Exchange</div>
+        </div>
+    </div>
+
+    <div class="nav">
+        <a href="/" >Home</a>
+        <a href="#eol" class="active">End-of-Life</a>
+        <a href="#second-life">Second-Life</a>
+        <a href="#my-listings">My Listings</a>
+        <a href="#analytics">Market Analytics</a>
+    </div>
+
+    <div class="container">
+        <div class="marketplace-header">
+            <h2 class="marketplace-title">Available Listings</h2>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <button class="btn" onclick="showCreateListingModal()" style="background: #28a745; color: white; padding: 12px 20px; border-radius: 25px; border: none; font-weight: bold;">+ Create Listing</button>
+                <div class="market-toggle">
+                <button class="toggle-btn active" onclick="showMarketplace('all')">All Listings</button>
+                <button class="toggle-btn" onclick="showMarketplace('eol')">End-of-Life</button>
+                <button class="toggle-btn" onclick="showMarketplace('second-life')">Second-Life</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="totalListings">0</div>
+                <div class="stat-label">Active Listings</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="avgPrice">₹0</div>
+                <div class="stat-label">Average Price</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="soldToday">0</div>
+                <div class="stat-label">Sold Today</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="newListings">0</div>
+                <div class="stat-label">New Today</div>
+            </div>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label for="condition">Condition:</label>
+                <select id="condition">
+                    <option value="">All Conditions</option>
+                    <option value="EXCELLENT">Excellent</option>
+                    <option value="GOOD">Good</option>
+                    <option value="FAIR">Fair</option>
+                    <option value="POOR">Poor</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="priceMin">Min Price:</label>
+                <input type="number" id="priceMin" placeholder="₹0">
+            </div>
+            <div class="filter-group">
+                <label for="priceMax">Max Price:</label>
+                <input type="number" id="priceMax" placeholder="₹100000">
+            </div>
+            <div class="filter-group">
+                <label for="location">Location:</label>
+                <select id="location">
+                    <option value="">All Locations</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Bangalore">Bangalore</option>
+                    <option value="Chennai">Chennai</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="applyFilters()">Apply Filters</button>
+        </div>
+
+        <div class="listings-grid" id="listingsGrid">
+            <!-- Listings will be loaded here -->
+        </div>
+    </div>
+
+    <script>
+        let currentMarketplace = 'all'; // Show all listings by default
+        let listings = [];
+
+        // Load marketplace data
+        async function loadMarketplace() {
+            try {
+                // If showing all, don't filter by type. Otherwise filter by specific type.
+                const typeParam = currentMarketplace === 'all' ? '' : `?type=${currentMarketplace === 'eol' ? 'END_OF_LIFE' : 'SECOND_LIFE_ENERGY'}`;
+                const response = await fetch('/api/marketplace/listings' + typeParam);
+                const data = await response.json();
+
+                if (data.success) {
+                    listings = data.data;
+                    console.log('Loaded', listings.length, 'listings:', listings);
+                    displayListings(listings);
+                    updateStats(listings);
+                }
+            } catch (error) {
+                console.error('Failed to load marketplace:', error);
+                showEmptyState();
+            }
+        }
+
+        // Display listings
+        function displayListings(listingsToShow) {
+            console.log('displayListings called with', listingsToShow.length, 'listings');
+            const grid = document.getElementById('listingsGrid');
+
+            if (listingsToShow.length === 0) {
+                console.log('No listings to show, showing empty state');
+                showEmptyState();
+                return;
+            }
+
+            grid.innerHTML = listingsToShow.map(listing => `
+                <div class="listing-card">
+                    <div class="listing-image">
+                        ${listing.listingType === 'END_OF_LIFE' ? '🔋' : '⚡'}
+                    </div>
+                    <div class="listing-content">
+                        <div class="listing-title">
+                            ${listing.title || `Battery ${listing.batteryId}`}
+                            <span class="badge ${listing.listingType === 'END_OF_LIFE' ? 'badge-eol' : 'badge-second-life'}">
+                                ${listing.listingType === 'END_OF_LIFE' ? 'EOL' : '2nd Life'}
+                            </span>
+                        </div>
+                        <div class="listing-meta">
+                            <div class="listing-price">₹${listing.price?.toLocaleString() || '0'}</div>
+                            <div class="listing-condition condition-${listing.batteryCondition?.toLowerCase() || 'good'}">
+                                ${listing.batteryCondition || 'Good'}
+                            </div>
+                        </div>
+                        <div class="listing-details">
+                            <div><strong>Capacity:</strong> ${listing.remainingCapacity || 0}%</div>
+                            <div><strong>Location:</strong> ${listing.location?.address || 'Not specified'}</div>
+                            <div><strong>Added:</strong> ${new Date(listing.createdAt).toLocaleDateString()}</div>
+                        </div>
+                        <div class="listing-actions">
+                            <button class="btn btn-primary" onclick="viewDetails('${listing.id}')">View Details</button>
+                            <button class="btn btn-success" onclick="requestCustody('${listing.id}', '${listing.listingType}', '${listing.title.replace(/'/g, "\\'")}')">Request Custody</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update statistics
+        function updateStats(listingsData) {
+            document.getElementById('totalListings').textContent = listingsData.length;
+
+            if (listingsData.length > 0) {
+                const avgPrice = listingsData.reduce((sum, listing) => sum + (listing.price || 0), 0) / listingsData.length;
+                document.getElementById('avgPrice').textContent = '₹' + Math.round(avgPrice).toLocaleString();
+            }
+
+            // Mock additional stats
+            document.getElementById('soldToday').textContent = Math.floor(Math.random() * 5);
+            document.getElementById('newListings').textContent = Math.floor(Math.random() * 10);
+        }
+
+        // Show empty state
+        function showEmptyState() {
+            const grid = document.getElementById('listingsGrid');
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <h3>No listings found</h3>
+                    <p>There are currently no ${currentMarketplace === 'all' ? '' : currentMarketplace === 'eol' ? 'end-of-life' : 'second-life'} battery listings available.</p>
+                    <p>${currentMarketplace === 'all' ? 'Check back later for new listings.' : 'Check back later or switch to the other marketplace.'}</p>
+                </div>
+            `;
+        }
+
+        // Switch marketplace
+        function showMarketplace(type) {
+            currentMarketplace = type;
+
+            // Update toggle buttons
+            document.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`[onclick="showMarketplace('${type}')"]`).classList.add('active');
+
+            // Reload listings
+            loadMarketplace();
+        }
+
+        // Apply filters
+        function applyFilters() {
+            const condition = document.getElementById('condition').value;
+            const minPrice = parseFloat(document.getElementById('priceMin').value) || 0;
+            const maxPrice = parseFloat(document.getElementById('priceMax').value) || Infinity;
+            const location = document.getElementById('location').value;
+
+            const filtered = listings.filter(listing => {
+                if (condition && listing.batteryCondition !== condition) return false;
+                if (listing.price < minPrice || listing.price > maxPrice) return false;
+                if (location && listing.location?.address !== location) return false;
+                return true;
+            });
+
+            displayListings(filtered);
+        }
+
+        // View listing details
+        function viewDetails(listingId) {
+            // Find the listing details
+            const listing = listings.find(l => l.id === listingId);
+            if (!listing) {
+                alert('Listing not found');
+                return;
+            }
+
+            // Show detailed information
+            const details = `
+Battery Details:
+• ID: ${listing.batteryId}
+• Model: ${listing.battery?.model || 'N/A'}
+• Chemistry: ${listing.battery?.chemistry || 'N/A'}
+• Capacity: ${listing.battery?.capacityKwh || 'N/A'} kWh
+
+Listing Details:
+• Type: ${listing.listingType === 'END_OF_LIFE' ? 'End of Life (Recycling)' : 'Second Life Energy Storage'}
+• Price: ₹${listing.price || 'Not specified'}
+• Condition: ${listing.batteryCondition || 'N/A'}
+• Description: ${listing.description || 'No description provided'}
+
+${listing.healthReport ? `Health Report:
+• Health Score: ${listing.healthReport.healthScore}/100
+• Remaining Capacity: ${listing.healthReport.remainingCapacity}%` : ''}
+
+Created: ${new Date(listing.createdAt).toLocaleDateString()}
+            `;
+
+            alert(details);
+        }
+
+        // Make an offer
+        async function requestCustody(listingId, listingType, title) {
+            // Show custody request modal
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 500px;">
+                    <h3 style="color: #667eea; margin-bottom: 20px;">Request Battery Custody</h3>
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="margin: 0 0 10px 0; color: #333;">${title}</h4>
+                        <p style="color: #666; margin: 0;"><strong>Type:</strong> ${listingType === 'END_OF_LIFE' ? 'End of Life (Recycling)' : 'Second Life Energy Storage'}</p>
+                    </div>
+
+                    <form id="custodyForm">
+                        <div style="margin-bottom: 15px;">
+                            <label for="requesterType" style="display: block; margin-bottom: 5px; font-weight: bold;">Your Organization Type</label>
+                            <select id="requesterType" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;" required>
+                                <option value="">Select type...</option>
+                                <option value="RECYCLER">Recycling Company</option>
+                                <option value="REPROCESSOR">Battery Reprocessor</option>
+                                <option value="SECOND_LIFE_BUYER">Second-Life Buyer</option>
+                            </select>
+                        </div>
+
+                        <div style="margin-bottom: 15px;">
+                            <label for="requesterId" style="display: block; margin-bottom: 5px; font-weight: bold;">Organization ID</label>
+                            <input type="text" id="requesterId" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;" placeholder="e.g., REC-001, PROC-123" required>
+                        </div>
+
+                        <div style="margin-bottom: 15px;">
+                            <label for="useCase" style="display: block; margin-bottom: 5px; font-weight: bold;">Intended Use Case</label>
+                            <textarea id="useCase" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; min-height: 80px;" placeholder="Describe how you plan to use this battery..."></textarea>
+                        </div>
+
+                        <div style="background: #e8f5e8; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                            <h4 style="margin: 0 0 10px 0; color: #28a745;">⚠️ Important Notice</h4>
+                            <p style="margin: 0; font-size: 14px; color: #333;">
+                                Requesting custody will initiate an immediate ownership transfer.
+                                The battery will be marked as sold and ownership transferred to your organization.
+                            </p>
+                        </div>
+
+                        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                            <button type="button" class="btn" style="background: #6c757d;" onclick="closeModal()">Cancel</button>
+                            <button type="submit" class="btn" style="background: #28a745;">Request Custody Transfer</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+            modal.style.display = 'block';
+
+            // Handle form submission
+            document.getElementById('custodyForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await submitCustodyRequest(listingId);
+            });
+        }
+
+        async function submitCustodyRequest(listingId) {
+            const requesterType = document.getElementById('requesterType').value;
+            const requesterId = document.getElementById('requesterId').value;
+            const useCase = document.getElementById('useCase').value;
+
+            if (!requesterType || !requesterId) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/marketplace/${listingId}/request`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        requesterId: requesterId,
+                        requesterType: requesterType,
+                        useCase: useCase || null
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('✅ Custody transfer request successful! The battery ownership has been transferred to you.');
+                    closeModal();
+                    loadMarketplace(); // Refresh listings
+                } else {
+                    alert('❌ Failed to request custody: ' + (result.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Custody request error:', error);
+                alert('❌ Failed to request custody. Please try again.');
+            }
+        }
+
+        // Load data on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            console.log('Page loaded, calling loadMarketplace');
+            loadMarketplace();
+        });
+
+        // Marketplace Listing Functions
+        async function showCreateListingModal() {
+            // Create modal for creating marketplace listing
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 600px;">
+                    <h3 style="color: #667eea; margin-bottom: 20px;">Create Marketplace Listing</h3>
+                    <form id="listingForm">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label for="listingBatteryId" style="display: block; margin-bottom: 5px; font-weight: bold;">Select Battery</label>
+                                <select id="listingBatteryId" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;" required>
+                                    <option value="">Loading batteries...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="listingType" style="display: block; margin-bottom: 5px; font-weight: bold;">Listing Type</label>
+                                <select id="listingType" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;" required>
+                                    <option value="END_OF_LIFE">End of Life (Recycling)</option>
+                                    <option value="SECOND_LIFE_ENERGY">Second Life Energy Storage</option>
+                                    <option value="REFURBISHED">Refurbished Battery</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                            <div class="form-group">
+                                <label for="listingPrice" style="display: block; margin-bottom: 5px; font-weight: bold;">Price (₹)</label>
+                                <input type="number" id="listingPrice" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;" placeholder="e.g., 15000" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="listingCondition" style="display: block; margin-bottom: 5px; font-weight: bold;">Condition</label>
+                                <select id="listingCondition" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                                    <option value="EXCELLENT">Excellent</option>
+                                    <option value="GOOD" selected>Good</option>
+                                    <option value="FAIR">Fair</option>
+                                    <option value="POOR">Poor</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 15px;">
+                            <label for="useCase" style="display: block; margin-bottom: 5px; font-weight: bold;">Use Case (Optional)</label>
+                            <input type="text" id="useCase" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;" placeholder="e.g., Solar Storage, Telecom Backup, EV Charging">
+                        </div>
+                        <div class="form-group" style="margin-top: 15px;">
+                            <label for="listingDescription" style="display: block; margin-bottom: 5px; font-weight: bold;">Description</label>
+                            <textarea id="listingDescription" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; min-height: 80px;" placeholder="Describe the battery condition, history, and intended use..."></textarea>
+                        </div>
+                        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                            <button type="button" class="btn" style="background: #6c757d;" onclick="closeModal()">Cancel</button>
+                            <button type="submit" class="btn" style="background: #28a745;">Create Listing</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+            modal.style.display = 'block';
+
+            // Load available batteries
+            await loadBatteriesForListing();
+
+            // Handle form submission
+            document.getElementById('listingForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await createMarketplaceListing();
+            });
+        }
+
+        async function loadBatteriesForListing() {
+            try {
+                // For marketplace, we'll get batteries from OEM inventory
+                // This could be expanded to allow any actor to list batteries
+                const response = await fetch('/api/batteries?limit=100');
+                const data = await response.json();
+
+                const select = document.getElementById('listingBatteryId');
+                if (data.success && data.data) {
+                    select.innerHTML = '<option value="">Select a battery to list</option>' +
+                        data.data.map(battery => `<option value="${battery.id}">${battery.batteryId} - ${battery.model} (${battery.capacityKwh} kWh ${battery.chemistry})</option>`).join('');
+                } else {
+                    select.innerHTML = '<option value="">No batteries available</option>';
+                }
+            } catch (error) {
+                console.error('Failed to load batteries:', error);
+                document.getElementById('listingBatteryId').innerHTML = '<option value="">Error loading batteries</option>';
+            }
+        }
+
+        async function createMarketplaceListing() {
+            const batteryId = document.getElementById('listingBatteryId').value;
+            const listingType = document.getElementById('listingType').value;
+            const price = document.getElementById('listingPrice').value;
+            const batteryCondition = document.getElementById('listingCondition').value;
+            const useCase = document.getElementById('useCase').value;
+            const description = document.getElementById('listingDescription').value;
+
+            if (!batteryId || !listingType) {
+                alert('Please select a battery and listing type');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/marketplace/list', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        batteryId: batteryId,
+                        listingType: listingType,
+                        price: price ? parseFloat(price) : null,
+                        listedBy: 'OEM', // Could be made dynamic based on logged-in user
+                        batteryCondition: batteryCondition,
+                        useCase: useCase || null,
+                        description: description || null
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('✅ Marketplace listing created successfully!');
+                    closeModal();
+                    loadMarketplace(); // Refresh the listings
+                } else {
+                    alert('❌ Failed to create listing: ' + (result.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Listing creation error:', error);
+                alert('❌ Failed to create marketplace listing. Please try again.');
+            }
+        }
+
+        function closeModal() {
+            const modal = document.querySelector('.modal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+    </script>
+
+    <!-- Modal Styles -->
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            width: 90%;
+            max-width: 600px;
+            animation: modalFadeIn 0.3s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-content h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+    </style>
+</body>
+</html>

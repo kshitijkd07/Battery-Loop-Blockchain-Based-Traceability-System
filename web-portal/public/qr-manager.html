@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AyurChain - QR Code Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f093fb;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #f093fb;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-right: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .qr-display {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .qr-item {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .qr-image {
+            margin: 20px 0;
+            border: 3px solid #f093fb;
+            border-radius: 10px;
+            padding: 10px;
+            background: white;
+        }
+
+        .qr-info {
+            text-align: left;
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .qr-info-item {
+            margin-bottom: 10px;
+        }
+
+        .qr-info-label {
+            font-weight: bold;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .qr-info-value {
+            color: #333;
+            font-family: monospace;
+        }
+
+        .qr-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .qr-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .qr-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #28a745;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #dc3545;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #f093fb;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .download-btn {
+            background: #28a745;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .download-btn:hover {
+            background: #218838;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 QR Code Manager</h1>
+            <p>Generate and Manage Product QR Codes for Blockchain Traceability</p>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">🎯 Generate New QR Code</h2>
+            
+            <form id="qrForm" onsubmit="generateQRCode(event)">
+                <div class="form-group">
+                    <label class="form-label">Collection/Batch ID *</label>
+                    <select class="form-select" id="collectionId" required>
+                        <option value="">Select a collection...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Batch Number (Optional)</label>
+                    <input type="text" class="form-input" id="batchNumber" 
+                           placeholder="e.g., BATCH_2025_001">
+                </div>
+
+                <div id="messageArea"></div>
+
+                <button type="submit" class="btn btn-primary">
+                    🔧 Generate QR Code
+                </button>
+            </form>
+        </div>
+
+        <div class="card" id="qrDisplaySection" style="display: none;">
+            <h2 class="card-title">✅ Generated QR Code</h2>
+            <div id="qrDisplayArea"></div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">📋 All Available Collections</h2>
+            <div id="collectionsArea">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading collections...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load collections on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            loadCollections();
+        });
+
+        async function loadCollections() {
+            try {
+                const response = await fetch('http://localhost:3000/api/collections');
+                const data = await response.json();
+
+                if (data.success && data.data) {
+                    populateCollectionSelect(data.data);
+                    displayCollections(data.data);
+                } else {
+                    throw new Error('Failed to load collections');
+                }
+            } catch (error) {
+                document.getElementById('collectionsArea').innerHTML = `
+                    <div class="error-message">
+                        Failed to load collections: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        function populateCollectionSelect(collections) {
+            const select = document.getElementById('collectionId');
+            select.innerHTML = '<option value="">Select a collection...</option>';
+            
+            collections.forEach(collection => {
+                const option = document.createElement('option');
+                option.value = collection.id;
+                option.textContent = `${collection.id} - ${collection.species} (${collection.quantity} ${collection.unit})`;
+                select.appendChild(option);
+            });
+        }
+
+        function displayCollections(collections) {
+            const area = document.getElementById('collectionsArea');
+            
+            if (collections.length === 0) {
+                area.innerHTML = '<p style="text-align: center; color: #666;">No collections available</p>';
+                return;
+            }
+
+            let html = '<div class="qr-grid">';
+            collections.forEach(collection => {
+                html += `
+                    <div class="qr-card">
+                        <h3 style="color: #f093fb; margin-bottom: 15px;">${collection.species}</h3>
+                        <div style="text-align: left; font-size: 0.9em;">
+                            <p><strong>ID:</strong> <code>${collection.id}</code></p>
+                            <p><strong>Collector:</strong> ${collection.collectorId}</p>
+                            <p><strong>Quantity:</strong> ${collection.quantity} ${collection.unit}</p>
+                            <p><strong>Location:</strong> ${collection.latitude?.toFixed(4)}, ${collection.longitude?.toFixed(4)}</p>
+                        </div>
+                        <button class="btn btn-primary" style="margin-top: 15px; font-size: 0.9em;" 
+                                onclick="generateForCollection('${collection.id}')">
+                            Generate QR
+                        </button>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            area.innerHTML = html;
+        }
+
+        function generateForCollection(collectionId) {
+            document.getElementById('collectionId').value = collectionId;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.getElementById('collectionId').focus();
+        }
+
+        async function generateQRCode(event) {
+            event.preventDefault();
+            
+            const collectionId = document.getElementById('collectionId').value;
+            const batchNumber = document.getElementById('batchNumber').value;
+
+            showMessage('Generating QR code...', 'info');
+
+            try {
+                const response = await fetch('http://localhost:3000/api/qr/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        collectionId,
+                        batchNumber
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('✅ QR Code generated successfully!', 'success');
+                    displayQRCode(data.data);
+                } else {
+                    throw new Error(data.message || 'Failed to generate QR code');
+                }
+            } catch (error) {
+                showMessage('❌ Error: ' + error.message, 'error');
+            }
+        }
+
+        function displayQRCode(qrData) {
+            const section = document.getElementById('qrDisplaySection');
+            const area = document.getElementById('qrDisplayArea');
+
+            section.style.display = 'block';
+            section.scrollIntoView({ behavior: 'smooth' });
+
+            area.innerHTML = `
+                <div class="qr-display">
+                    <div class="qr-item">
+                        <h3>📱 Scan Me!</h3>
+                        <img src="${qrData.qrCodeBase64}" alt="QR Code" class="qr-image" />
+                        <button class="download-btn" onclick="downloadQRCode('${qrData.qrCodeBase64}', '${qrData.qrCodeId}')">
+                            ⬇️ Download QR Code
+                        </button>
+                    </div>
+                    
+                    <div class="qr-item">
+                        <h3>📋 QR Code Information</h3>
+                        <div class="qr-info">
+                            <div class="qr-info-item">
+                                <div class="qr-info-label">QR Code ID:</div>
+                                <div class="qr-info-value">${qrData.qrCodeId}</div>
+                            </div>
+                            <div class="qr-info-item">
+                                <div class="qr-info-label">Collection ID:</div>
+                                <div class="qr-info-value">${qrData.collectionId}</div>
+                            </div>
+                            <div class="qr-info-item">
+                                <div class="qr-info-label">Batch Number:</div>
+                                <div class="qr-info-value">${qrData.batchNumber}</div>
+                            </div>
+                            <div class="qr-info-item">
+                                <div class="qr-info-label">Species:</div>
+                                <div class="qr-info-value">${qrData.productInfo.species}</div>
+                            </div>
+                            <div class="qr-info-item">
+                                <div class="qr-info-label">Quantity:</div>
+                                <div class="qr-info-value">${qrData.productInfo.quantity} ${qrData.productInfo.unit}</div>
+                            </div>
+                            <div class="qr-info-item">
+                                <div class="qr-info-label">Consumer URL:</div>
+                                <div class="qr-info-value" style="word-break: break-all;">
+                                    <a href="${qrData.scanUrl}" target="_blank">${qrData.scanUrl}</a>
+                                </div>
+                            </div>
+                            <div class="qr-info-item">
+                                <div class="qr-info-label">Generated At:</div>
+                                <div class="qr-info-value">${new Date(qrData.generatedAt).toLocaleString()}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function downloadQRCode(base64Image, filename) {
+            const link = document.createElement('a');
+            link.href = base64Image;
+            link.download = `${filename}.png`;
+            link.click();
+        }
+
+        function showMessage(message, type) {
+            const messageArea = document.getElementById('messageArea');
+            const className = type === 'success' ? 'success-message' : 
+                            type === 'error' ? 'error-message' : 
+                            'success-message';
+            
+            messageArea.innerHTML = `<div class="${className}">${message}</div>`;
+            
+            if (type !== 'info') {
+                setTimeout(() => {
+                    messageArea.innerHTML = '';
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+

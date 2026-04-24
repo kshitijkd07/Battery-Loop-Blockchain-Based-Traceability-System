@@ -1,0 +1,58 @@
+[
+  {
+    "id": "oem-tata-001",
+    "actorId": "OEM-TATA-001",
+    "name": "Tata Power EV Division",
+    "type": "OEM",
+    "email": "oem@tata.com",
+    "phone": "+91-20-1234-5678",
+    "location": "Pimpri-Chinchwad, Maharashtra, India",
+    "rating": 4.8,
+    "totalTransactions": 1250,
+    "complianceStatus": "VERIFIED"
+  },
+  {
+    "id": "dist-reliance-001",
+    "actorId": "DIST-RELIANCE-001",
+    "name": "Reliance Energy Solutions",
+    "type": "SERVICE_CENTER",
+    "email": "batteries@relianceenergy.com",
+    "location": "Mumbai, Maharashtra, India",
+    "rating": 4.6,
+    "totalTransactions": 850,
+    "complianceStatus": "VERIFIED"
+  },
+  {
+    "id": "cust-tcs-001",
+    "actorId": "CUST-TCS-001",
+    "name": "TCS Data Centers",
+    "type": "BUSINESS",
+    "email": "procurement@tcs.com",
+    "location": "Mumbai, Maharashtra, India",
+    "rating": 4.9,
+    "totalTransactions": 45,
+    "complianceStatus": "VERIFIED"
+  },
+  {
+    "id": "dist-volt-001",
+    "actorId": "DIST-VOLTX-001",
+    "name": "VoltX Second-Life Solutions",
+    "type": "SERVICE_CENTER",
+    "email": "sales@voltx.in",
+    "location": "Hyderabad, Telangana, India",
+    "rating": 4.7,
+    "totalTransactions": 320,
+    "complianceStatus": "VERIFIED"
+  },
+  {
+    "id": "rec-green-001",
+    "actorId": "REC-GREEN-001",
+    "name": "GreenCycle Recycling Pvt Ltd",
+    "type": "RECYCLER",
+    "email": "operations@greencycle.in",
+    "location": "Chennai, Tamil Nadu, India",
+    "rating": 4.5,
+    "totalTransactions": 675,
+    "complianceStatus": "VERIFIED"
+  }
+]

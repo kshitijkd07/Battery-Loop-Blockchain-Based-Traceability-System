@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AyurChain - No CDN Test</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px; 
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .btn { 
+            padding: 10px 20px; 
+            margin: 5px; 
+            background: #007bff; 
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .btn:hover { background: #0056b3; }
+        .btn-success { background: #28a745; }
+        .btn-success:hover { background: #1e7e34; }
+        .btn-info { background: #17a2b8; }
+        .btn-info:hover { background: #138496; }
+        .btn-warning { background: #ffc107; color: #212529; }
+        .btn-warning:hover { background: #e0a800; }
+        .result { 
+            margin: 20px 0; 
+            padding: 15px; 
+            border: 1px solid #ddd; 
+            background: #f9f9f9; 
+            border-radius: 4px;
+        }
+        .error { border-color: #dc3545; background: #f8d7da; }
+        .success { border-color: #28a745; background: #d4edda; }
+        .info { border-color: #17a2b8; background: #d1ecf1; }
+        .form-group { margin: 10px 0; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group select { 
+            width: 100%; 
+            padding: 8px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            box-sizing: border-box;
+        }
+        .table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        .table th, .table td { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; }
+        .table th { background-color: #f8f9fa; font-weight: bold; }
+        .badge { 
+            padding: 4px 8px; 
+            border-radius: 4px; 
+            font-size: 12px; 
+            font-weight: bold;
+        }
+        .badge-success { background-color: #28a745; color: white; }
+        .badge-info { background-color: #17a2b8; color: white; }
+        .badge-warning { background-color: #ffc107; color: #212529; }
+        .loading { text-align: center; padding: 20px; }
+        .spinner { 
+            border: 4px solid #f3f3f3; 
+            border-top: 4px solid #007bff; 
+            border-radius: 50%; 
+            width: 40px; 
+            height: 40px; 
+            animation: spin 1s linear infinite; 
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌿 AyurChain - No CDN Test</h1>
+        <p>This version doesn't use external CDN resources to avoid CSP issues.</p>
+        
+        <div class="result info">
+            <h3>System Status:</h3>
+            <p><strong>API Status:</strong> <span id="status">Click "Test API" button below</span></p>
+            <p><strong>Blockchain:</strong> <span id="blockchain">Unknown</span></p>
+            <p><strong>Collections:</strong> <span id="collections">Unknown</span></p>
+            <p><strong>Last Test:</strong> <span id="lastTest">Never</span></p>
+        </div>
+
+        <div>
+            <h3>Actions</h3>
+            <button class="btn" onclick="testAPI()">Test API Connection</button>
+            <button class="btn btn-success" onclick="loadCollections()">Load Collections</button>
+            <button class="btn btn-info" onclick="loadAllData()">Load All Data</button>
+            <button class="btn btn-warning" onclick="clearResult()">Clear</button>
+        </div>
+
+        <div id="result" class="result" style="display: none;">
+            <h3>Result:</h3>
+            <div id="resultContent"></div>
+        </div>
+
+        <div>
+            <h3>Add New Collection</h3>
+            <form id="collectionForm">
+                <div class="form-group">
+                    <label for="id">Collection ID:</label>
+                    <input type="text" id="id" value="COLL_NO_CDN_001" required>
+                </div>
+                <div class="form-group">
+                    <label for="collectorId">Collector ID:</label>
+                    <input type="text" id="collectorId" value="FARM_NO_CDN" required>
+                </div>
+                <div class="form-group">
+                    <label for="species">Species:</label>
+                    <input type="text" id="species" value="Test Herb" required>
+                </div>
+                <div class="form-group">
+                    <label for="latitude">Latitude:</label>
+                    <input type="number" id="latitude" value="23.0225" step="0.0001" required>
+                </div>
+                <div class="form-group">
+                    <label for="longitude">Longitude:</label>
+                    <input type="number" id="longitude" value="72.5714" step="0.0001" required>
+                </div>
+                <div class="form-group">
+                    <label for="quantity">Quantity:</label>
+                    <input type="number" id="quantity" value="25" required>
+                </div>
+                <div class="form-group">
+                    <label for="unit">Unit:</label>
+                    <select id="unit" required>
+                        <option value="kg">kg</option>
+                        <option value="g">g</option>
+                        <option value="lb">lb</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="harvestMethod">Harvest Method:</label>
+                    <select id="harvestMethod" required>
+                        <option value="cultivated">Cultivated</option>
+                        <option value="wild">Wild</option>
+                        <option value="organic">Organic</option>
+                    </select>
+                </div>
+                <button class="btn btn-success" type="button" onclick="addCollection()">Add Collection</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Define functions in global scope to avoid CSP issues
+    function makeRequest(url, method = 'GET', data = null) {
+        return new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            xhr.open(method, url, true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        try {
+                            const response = JSON.parse(xhr.responseText);
+                            resolve({ status: xhr.status, data: response });
+                        } catch (e) {
+                            resolve({ status: xhr.status, data: xhr.responseText });
+                        }
+                    } else {
+                        reject(new Error(`HTTP ${xhr.status}: ${xhr.statusText}`));
+                    }
+                }
+            };
+            
+            xhr.onerror = function() {
+                reject(new Error('Network error'));
+            };
+            
+            if (data) {
+                xhr.send(JSON.stringify(data));
+            } else {
+                xhr.send();
+            }
+        });
+    }
+
+    window.testAPI = function() {
+        showResult('<div class="loading"><div class="spinner"></div><p>Testing API connection...</p></div>');
+        
+        // First check API health
+        makeRequest('http://localhost:3000/health')
+            .then(response => {
+                document.getElementById('status').textContent = 'Online';
+                document.getElementById('blockchain').textContent = response.data.services?.fabric === 'connected' ? 'Connected' : 'Offline';
+                
+                // Then get collections data
+                return makeRequest('http://localhost:3000/api/collections');
+            })
+            .then(response => {
+                document.getElementById('collections').textContent = response.data.data ? response.data.data.length : 0;
+                document.getElementById('lastTest').textContent = new Date().toLocaleString();
+                
+                showResult(`
+                    <div class="success">
+                        <h4>✅ System Test Successful!</h4>
+                        <p><strong>API Status:</strong> Online</p>
+                        <p><strong>Blockchain:</strong> ${document.getElementById('blockchain').textContent}</p>
+                        <p><strong>Collections Found:</strong> ${response.data.data ? response.data.data.length : 0}</p>
+                        <p><strong>Success:</strong> ${response.data.success}</p>
+                        <p><strong>Time:</strong> ${new Date().toLocaleString()}</p>
+                    </div>
+                `);
+            })
+            .catch(error => {
+                document.getElementById('status').textContent = 'Offline';
+                document.getElementById('blockchain').textContent = 'Unknown';
+                showResult(`<div class="error"><h4>❌ System Test Failed!</h4><p><strong>Error:</strong> ${error.message}</p><p><strong>Note:</strong> Working in offline mode. Data will be saved when connection is restored.</p></div>`, true);
+            });
+    };
+
+        window.loadCollections = function() {
+            showResult('<div class="loading"><div class="spinner"></div><p>Loading collections...</p></div>');
+            
+            makeRequest('http://localhost:3000/api/collections')
+                .then(response => {
+                    if (response.data.success && response.data.data && response.data.data.length > 0) {
+                        let html = `<h4>📋 Collections (${response.data.data.length})</h4>`;
+                        html += '<table class="table">';
+                        html += '<thead><tr><th>ID</th><th>Species</th><th>Collector</th><th>Quantity</th><th>Location</th><th>Status</th></tr></thead>';
+                        html += '<tbody>';
+                        response.data.data.forEach(item => {
+                            html += `
+                                <tr>
+                                    <td><code>${item.id || 'N/A'}</code></td>
+                                    <td><strong>${item.species || 'Unknown'}</strong></td>
+                                    <td>${item.collectorId || 'N/A'}</td>
+                                    <td>${item.quantity || 0} ${item.unit || ''}</td>
+                                    <td>${item.latitude || 'N/A'}, ${item.longitude || 'N/A'}</td>
+                                    <td><span class="badge badge-success">${item.status || 'N/A'}</span></td>
+                                </tr>
+                            `;
+                        });
+                        html += '</tbody></table>';
+                        showResult(html);
+                    } else {
+                        showResult('<div class="info"><h4>ℹ️ No collections found</h4><p>Try adding some data using the form below.</p></div>');
+                    }
+                })
+                .catch(error => {
+                    showResult(`<div class="error"><h4>❌ Error loading collections:</h4><p><strong>Error:</strong> ${error.message}</p></div>`, true);
+                });
+        };
+
+        window.loadAllData = function() {
+            showResult('<div class="loading"><div class="spinner"></div><p>Loading all data...</p></div>');
+            
+            Promise.all([
+                fetch('http://localhost:3000/api/collections'),
+                fetch('http://localhost:3000/api/processing'),
+                fetch('http://localhost:3000/api/quality'),
+                fetch('http://localhost:3000/api/provenance')
+            ])
+            .then(responses => Promise.all(responses.map(r => r.json())))
+            .then(([collections, processing, quality, provenance]) => {
+                const totalItems = (collections.data ? collections.data.length : 0) + 
+                                 (processing.data ? processing.data.length : 0) + 
+                                 (quality.data ? quality.data.length : 0) + 
+                                 (provenance.data ? provenance.data.length : 0);
+
+                let html = `<h4>📊 All Data Summary (${totalItems} items total)</h4>`;
+                html += '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0;">';
+                
+                html += `<div class="info"><h5>🌱 Collections</h5><p><strong>Count:</strong> ${collections.data ? collections.data.length : 0}</p></div>`;
+                html += `<div class="info"><h5>⚙️ Processing</h5><p><strong>Count:</strong> ${processing.data ? processing.data.length : 0}</p></div>`;
+                html += `<div class="info"><h5>🧪 Quality Tests</h5><p><strong>Count:</strong> ${quality.data ? quality.data.length : 0}</p></div>`;
+                html += `<div class="info"><h5>📋 Provenance</h5><p><strong>Count:</strong> ${provenance.data ? provenance.data.length : 0}</p></div>`;
+                
+                html += '</div>';
+                
+                if (collections.data && collections.data.length > 0) {
+                    html += '<h5>Recent Collections:</h5>';
+                    html += '<table class="table">';
+                    html += '<thead><tr><th>Species</th><th>Collector</th><th>Quantity</th><th>Status</th></tr></thead>';
+                    html += '<tbody>';
+                    collections.data.slice(0, 5).forEach(item => {
+                        html += `
+                            <tr>
+                                <td><strong>${item.species || 'Unknown'}</strong></td>
+                                <td>${item.collectorId || 'N/A'}</td>
+                                <td>${item.quantity || 0} ${item.unit || ''}</td>
+                                <td><span class="badge badge-success">${item.status || 'N/A'}</span></td>
+                            </tr>
+                        `;
+                    });
+                    html += '</tbody></table>';
+                }
+                
+                showResult(html);
+            })
+            .catch(error => {
+                showResult(`<div class="error"><h4>❌ Error loading all data:</h4><p><strong>Error:</strong> ${error.message}</p></div>`, true);
+            });
+        };
+
+        window.addCollection = function() {
+            const formData = {
+                id: document.getElementById('id').value,
+                collectorId: document.getElementById('collectorId').value,
+                species: document.getElementById('species').value,
+                latitude: parseFloat(document.getElementById('latitude').value),
+                longitude: parseFloat(document.getElementById('longitude').value),
+                quantity: parseInt(document.getElementById('quantity').value),
+                unit: document.getElementById('unit').value,
+                harvestMethod: document.getElementById('harvestMethod').value
+            };
+
+            showResult('<div class="loading"><div class="spinner"></div><p>Adding collection...</p></div>');
+
+            fetch('http://localhost:3000/api/collections', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    showResult(`<div class="success"><h4>✅ Collection Added Successfully!</h4><p><strong>ID:</strong> ${data.data.id}</p><p><strong>Species:</strong> ${data.data.species}</p></div>`);
+                    document.getElementById('collectionForm').reset();
+                    // Update the status
+                    document.getElementById('collections').textContent = 'Updated';
+                } else {
+                    throw new Error(data.message || 'Unknown error');
+                }
+            })
+            .catch(error => {
+                showResult(`<div class="error"><h4>❌ Error adding collection:</h4><p><strong>Error:</strong> ${error.message}</p></div>`, true);
+            });
+        };
+
+        window.clearResult = function() {
+            document.getElementById('result').style.display = 'none';
+        };
+
+        function showResult(content, isError = false) {
+            const resultDiv = document.getElementById('result');
+            const contentDiv = document.getElementById('resultContent');
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result ' + (isError ? 'error' : 'success');
+            contentDiv.innerHTML = content;
+        }
+
+        // Auto-test API on page load
+        window.onload = function() {
+            console.log('Page loaded, testing API...');
+            testAPI();
+        };
+    </script>
+</body>
+</html>

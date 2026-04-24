@@ -1,0 +1,424 @@
+{
+  "batteries": [
+    {
+      "id": "batch-2024-q1-001",
+      "batteryId": "BAT-2024-Q1-001",
+      "batchId": "BATCH-2024-Q1-LFP-100",
+      "model": "PowerMax Pro 100",
+      "chemistry": "LFP",
+      "capacityKwh": 100,
+      "voltageV": 400,
+      "weightKg": 85,
+      "dimensions": "600x400x150mm",
+      "currentStatus": "MANUFACTURED",
+      "currentOwner": "oem-tata-001",
+      "oemId": "oem-tata-001",
+      "location": "Tata Power EV Factory, Pimpri-Chinchwad, Maharashtra",
+      "manufacturingDate": "2024-01-15T08:30:00.000Z",
+      "warrantyYears": 8,
+      "serialNumber": "TP20240115001",
+      "certifications": [
+        "IEC 62619",
+        "UN 38.3",
+        "ISO 9001"
+      ]
+    },
+    {
+      "id": "batch-2024-q1-002",
+      "batteryId": "BAT-2024-Q1-002",
+      "batchId": "BATCH-2024-Q1-LFP-100",
+      "model": "PowerMax Pro 100",
+      "chemistry": "LFP",
+      "capacityKwh": 99.8,
+      "voltageV": 400,
+      "currentStatus": "with_distributor",
+      "currentOwner": "dist-reliance-001",
+      "location": "Reliance Energy Solutions, Andheri, Mumbai",
+      "manufacturingDate": "2024-01-16T09:15:00.000Z",
+      "serialNumber": "TP20240116002"
+    },
+    {
+      "id": "batch-2024-q1-003",
+      "batteryId": "BAT-2024-Q1-003",
+      "batchId": "BATCH-2024-Q1-LFP-100",
+      "model": "PowerMax Pro 100",
+      "chemistry": "LFP",
+      "capacityKwh": 95.2,
+      "voltageV": 400,
+      "currentStatus": "with_customer",
+      "currentOwner": "cust-tcs-001",
+      "location": "TCS Data Center, Hinjawadi, Pune",
+      "manufacturingDate": "2024-01-17T10:45:00.000Z",
+      "serialNumber": "TP20240117003"
+    },
+    {
+      "id": "batch-2024-q1-004",
+      "batteryId": "BAT-2024-Q1-004",
+      "batchId": "BATCH-2024-Q1-NMC-150",
+      "model": "PowerMax Ultra 150",
+      "chemistry": "NMC",
+      "capacityKwh": 135,
+      "voltageV": 500,
+      "currentStatus": "second_life",
+      "currentOwner": "dist-volt-001",
+      "location": "VoltX Second-Life Solutions, Hyderabad",
+      "manufacturingDate": "2024-01-20T11:30:00.000Z",
+      "serialNumber": "TP20240120004"
+    },
+    {
+      "id": "batch-2024-q1-005",
+      "batteryId": "BAT-2024-Q1-005",
+      "batchId": "BATCH-2024-Q1-NMC-150",
+      "model": "PowerMax Ultra 150",
+      "chemistry": "NMC",
+      "capacityKwh": 15,
+      "voltageV": 500,
+      "currentStatus": "recycling",
+      "currentOwner": "rec-green-001",
+      "location": "GreenCycle Recycling Facility, Chennai",
+      "manufacturingDate": "2024-01-21T14:20:00.000Z",
+      "serialNumber": "TP20240121005"
+    },
+    {
+      "id": "final-test-001-batch",
+      "batteryId": "FINAL-TEST-001",
+      "batchId": "BATCH-FINAL-TEST-001-LFP-150",
+      "model": "PowerMax Pro 150 Ultimate",
+      "chemistry": "LFP",
+      "capacityKwh": 135,
+      "voltageV": 480,
+      "weightKg": 140,
+      "dimensions": "1000x500x180mm",
+      "currentStatus": "second_life",
+      "currentOwner": "dist-voltx-001",
+      "oemId": "oem-tata-001",
+      "location": "VoltX Second-Life Solutions, Hyderabad, Telangana",
+      "manufacturingDate": "2024-06-15T09:30:00.000Z",
+      "warrantyYears": 5,
+      "serialNumber": "TP20240615001",
+      "firmwareVersion": "3.7.0",
+      "certifications": [
+        "IEC 62619",
+        "UN 38.3",
+        "ISO 9001",
+        "UL 1973",
+        "IEC 62933",
+        "Second-Life Certified",
+        "Grid-Ready"
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "oem-tata-001",
+      "actorId": "OEM-TATA-001",
+      "name": "Tata Power EV Division",
+      "type": "OEM",
+      "email": "oem@tata.com",
+      "phone": "+91-20-1234-5678",
+      "location": "Pimpri-Chinchwad, Maharashtra, India",
+      "rating": 4.8,
+      "totalTransactions": 1250,
+      "complianceStatus": "VERIFIED"
+    },
+    {
+      "id": "dist-reliance-001",
+      "actorId": "DIST-RELIANCE-001",
+      "name": "Reliance Energy Solutions",
+      "type": "SERVICE_CENTER",
+      "email": "batteries@relianceenergy.com",
+      "location": "Mumbai, Maharashtra, India",
+      "rating": 4.6,
+      "totalTransactions": 850,
+      "complianceStatus": "VERIFIED"
+    },
+    {
+      "id": "cust-tcs-001",
+      "actorId": "CUST-TCS-001",
+      "name": "TCS Data Centers",
+      "type": "BUSINESS",
+      "email": "procurement@tcs.com",
+      "location": "Mumbai, Maharashtra, India",
+      "rating": 4.9,
+      "totalTransactions": 45,
+      "complianceStatus": "VERIFIED"
+    },
+    {
+      "id": "dist-volt-001",
+      "actorId": "DIST-VOLTX-001",
+      "name": "VoltX Second-Life Solutions",
+      "type": "SERVICE_CENTER",
+      "email": "sales@voltx.in",
+      "location": "Hyderabad, Telangana, India",
+      "rating": 4.7,
+      "totalTransactions": 320,
+      "complianceStatus": "VERIFIED"
+    },
+    {
+      "id": "rec-green-001",
+      "actorId": "REC-GREEN-001",
+      "name": "GreenCycle Recycling Pvt Ltd",
+      "type": "RECYCLER",
+      "email": "operations@greencycle.in",
+      "location": "Chennai, Tamil Nadu, India",
+      "rating": 4.5,
+      "totalTransactions": 675,
+      "complianceStatus": "VERIFIED"
+    }
+  ],
+  "marketplaceListings": [
+    {
+      "id": "listing-tcs-001",
+      "listingId": "LIST-2024-TCS-001",
+      "batteryId": "batch-2024-q1-003",
+      "sellerId": "cust-tcs-001",
+      "listingType": "SECOND_LIFE_ENERGY",
+      "title": "TCS Data Center Battery - Second Life Ready",
+      "description": "Well-maintained Tata Power LFP battery from TCS Hinjawadi Data Center. 18 months of light usage in controlled environment.",
+      "price": 75000,
+      "currency": "INR",
+      "batteryCondition": "EXCELLENT",
+      "location": "Pune, Maharashtra",
+      "status": "ACTIVE",
+      "viewCount": 45,
+      "inquiryCount": 12,
+      "createdAt": "2024-08-15T14:00:00.000Z"
+    },
+    {
+      "id": "listing-voltx-001",
+      "listingId": "LIST-2024-VOLTX-001",
+      "batteryId": "batch-2024-q1-004",
+      "sellerId": "dist-volt-001",
+      "listingType": "SECOND_LIFE_ENERGY",
+      "title": "Professionally Refurbished NMC Battery - 90% Capacity",
+      "description": "Premium Tata Power NMC battery professionally refurbished by VoltX. Original 150kWh capacity, now at 135kWh (90% retention).",
+      "price": 125000,
+      "currency": "INR",
+      "batteryCondition": "REFURBISHED",
+      "location": "Hyderabad, Telangana",
+      "status": "ACTIVE",
+      "viewCount": 78,
+      "inquiryCount": 23,
+      "createdAt": "2024-08-20T15:30:00.000Z"
+    },
+    {
+      "id": "listing-reliance-001",
+      "listingId": "LIST-2024-RELIANCE-001",
+      "batteryId": "batch-2024-q1-002",
+      "sellerId": "dist-reliance-001",
+      "listingType": "END_OF_LIFE",
+      "title": "End-of-Life LFP Battery - Recycling Ready",
+      "description": "Tata Power LFP battery ready for responsible recycling. Complete documentation, EPR compliant.",
+      "price": 25000,
+      "currency": "INR",
+      "batteryCondition": "END_OF_LIFE",
+      "location": "Mumbai, Maharashtra",
+      "status": "ACTIVE",
+      "viewCount": 32,
+      "inquiryCount": 8,
+      "createdAt": "2024-08-10T11:45:00.000Z"
+    },
+    {
+      "id": "listing-final-test-001",
+      "listingId": "LIST-2024-FINAL-TEST-001",
+      "batteryId": "final-test-001-batch",
+      "sellerId": "dist-voltx-001",
+      "listingType": "SECOND_LIFE_ENERGY",
+      "title": "Premium Tata Power LFP - Professional Second-Life Refurbishment",
+      "description": "Exceptional Tata Power battery professionally refurbished by VoltX. Original 150kWh, now 135kWh (90% retention). Premium BMS upgrade, full certifications, 5-year second-life warranty.",
+      "price": 250000,
+      "currency": "INR",
+      "batteryCondition": "PROFESSIONALLY_REFURBISHED",
+      "location": "Hyderabad, Telangana",
+      "status": "ACTIVE",
+      "viewCount": 156,
+      "inquiryCount": 42,
+      "createdAt": "2024-11-25T16:00:00.000Z"
+    }
+  ],
+  "healthReports": [
+    {
+      "assessmentId": "HEALTH-OEM-001-001",
+      "batteryId": "batch-2024-q1-001",
+      "assessor": "oem-tata-001",
+      "assessmentDate": "2024-01-15T14:30:00.000Z",
+      "healthScore": 100,
+      "remainingCapacity": 100,
+      "soh": 100,
+      "internalResistance": 0.15,
+      "aiPredictions": {
+        "remainingUsefulLife": 8.5,
+        "fireRiskScore": "LOW",
+        "secondLifeSuitability": "EXCELLENT"
+      }
+    },
+    {
+      "assessmentId": "HEALTH-TCS-003-002",
+      "batteryId": "batch-2024-q1-003",
+      "assessor": "cust-tcs-001",
+      "assessmentDate": "2024-08-14T09:30:00.000Z",
+      "healthScore": 95.2,
+      "remainingCapacity": 95.2,
+      "soh": 96.8,
+      "internalResistance": 0.18,
+      "aiPredictions": {
+        "remainingUsefulLife": 6.8,
+        "fireRiskScore": "LOW",
+        "secondLifeSuitability": "EXCELLENT"
+      }
+    },
+    {
+      "assessmentId": "HEALTH-VOLTX-004-001",
+      "batteryId": "batch-2024-q1-004",
+      "assessor": "dist-volt-001",
+      "assessmentDate": "2024-08-18T14:20:00.000Z",
+      "healthScore": 87.3,
+      "remainingCapacity": 90,
+      "soh": 89.5,
+      "internalResistance": 0.22,
+      "aiPredictions": {
+        "remainingUsefulLife": 7.2,
+        "fireRiskScore": "LOW",
+        "secondLifeSuitability": "GOOD"
+      }
+    }
+  ],
+  "supplyChainEvents": [
+    {
+      "batteryId": "batch-2024-q1-001",
+      "stage": "OEM_REGISTRATION",
+      "timestamp": "2024-01-15T10:00:00.000Z",
+      "actor": "oem-tata-001",
+      "location": "Tata Power EV Factory, Pimpri-Chinchwad",
+      "description": "Battery manufactured in Batch BATCH-2024-Q1-LFP-100"
+    },
+    {
+      "batteryId": "batch-2024-q1-001",
+      "stage": "HEALTH_ASSESSMENT",
+      "timestamp": "2024-01-15T14:30:00.000Z",
+      "actor": "oem-tata-001",
+      "location": "Tata Power Quality Lab",
+      "description": "Initial health assessment: 100% capacity"
+    },
+    {
+      "batteryId": "batch-2024-q1-002",
+      "stage": "OEM_REGISTRATION",
+      "timestamp": "2024-01-16T11:00:00.000Z",
+      "actor": "oem-tata-001",
+      "location": "Tata Power EV Factory",
+      "description": "Battery manufactured and transferred to distributor"
+    },
+    {
+      "batteryId": "batch-2024-q1-002",
+      "stage": "TO_COMPANY",
+      "timestamp": "2024-01-22T14:30:00.000Z",
+      "actor": "dist-reliance-001",
+      "location": "Reliance Energy Solutions, Mumbai",
+      "description": "Transferred to Reliance Energy Solutions"
+    },
+    {
+      "batteryId": "batch-2024-q1-003",
+      "stage": "OEM_REGISTRATION",
+      "timestamp": "2024-01-17T12:00:00.000Z",
+      "actor": "oem-tata-001",
+      "location": "Tata Power EV Factory",
+      "description": "Battery manufactured for data center use"
+    },
+    {
+      "batteryId": "batch-2024-q1-003",
+      "stage": "TO_COMPANY",
+      "timestamp": "2024-01-25T11:00:00.000Z",
+      "actor": "dist-reliance-001",
+      "location": "Reliance Energy Solutions, Mumbai",
+      "description": "Transferred to Reliance for distribution"
+    },
+    {
+      "batteryId": "batch-2024-q1-003",
+      "stage": "TO_CUSTOMER",
+      "timestamp": "2024-02-01T16:20:00.000Z",
+      "actor": "cust-tcs-001",
+      "location": "TCS Data Center, Pune",
+      "description": "Sold to TCS for ₹1,85,000 with 8-year warranty"
+    },
+    {
+      "batteryId": "batch-2024-q1-003",
+      "stage": "MARKETPLACE_LISTING",
+      "timestamp": "2024-08-15T14:00:00.000Z",
+      "actor": "cust-tcs-001",
+      "location": "B-LOOP Marketplace",
+      "description": "Listed for second-life use at ₹75,000"
+    },
+    {
+      "batteryId": "batch-2024-q1-004",
+      "stage": "OEM_REGISTRATION",
+      "timestamp": "2024-01-20T13:00:00.000Z",
+      "actor": "oem-tata-001",
+      "location": "Tata Power EV Factory",
+      "description": "Premium NMC battery manufactured"
+    },
+    {
+      "batteryId": "batch-2024-q1-004",
+      "stage": "TO_COMPANY",
+      "timestamp": "2024-01-28T10:30:00.000Z",
+      "actor": "dist-reliance-001",
+      "location": "Reliance Energy Solutions, Mumbai",
+      "description": "Transferred to Reliance for premium distribution"
+    },
+    {
+      "batteryId": "batch-2024-q1-004",
+      "stage": "TO_CUSTOMER",
+      "timestamp": "2024-02-15T11:45:00.000Z",
+      "actor": "cust-tcs-001",
+      "location": "TCS Data Center, Pune",
+      "description": "Sold to TCS for ₹2,75,000 for critical backup"
+    },
+    {
+      "batteryId": "batch-2024-q1-004",
+      "stage": "REFURBISHMENT_COMPLETE",
+      "timestamp": "2024-08-15T10:45:00.000Z",
+      "actor": "dist-volt-001",
+      "location": "VoltX Solutions, Hyderabad",
+      "description": "Refurbished to 135kWh (90% capacity), ready for second-life"
+    },
+    {
+      "batteryId": "batch-2024-q1-004",
+      "stage": "MARKETPLACE_LISTING",
+      "timestamp": "2024-08-20T15:30:00.000Z",
+      "actor": "dist-volt-001",
+      "location": "B-LOOP Marketplace",
+      "description": "Listed refurbished battery at ₹1,25,000"
+    },
+    {
+      "batteryId": "batch-2024-q1-005",
+      "stage": "OEM_REGISTRATION",
+      "timestamp": "2024-01-21T15:30:00.000Z",
+      "actor": "oem-tata-001",
+      "location": "Tata Power EV Factory",
+      "description": "Premium NMC battery for critical applications"
+    },
+    {
+      "batteryId": "batch-2024-q1-005",
+      "stage": "TO_COMPANY",
+      "timestamp": "2024-01-30T13:15:00.000Z",
+      "actor": "dist-reliance-001",
+      "location": "Reliance Energy Solutions, Mumbai",
+      "description": "Transferred to Reliance for distribution"
+    },
+    {
+      "batteryId": "batch-2024-q1-005",
+      "stage": "TO_CUSTOMER",
+      "timestamp": "2024-02-20T14:30:00.000Z",
+      "actor": "cust-tcs-001",
+      "location": "TCS Data Center, Bangalore",
+      "description": "Sold to TCS Electronic City for ₹2,85,000"
+    },
+    {
+      "batteryId": "batch-2024-q1-005",
+      "stage": "DISPOSAL",
+      "timestamp": "2024-12-01T09:15:00.000Z",
+      "actor": "rec-green-001",
+      "location": "GreenCycle Recycling Facility, Chennai",
+      "description": "Recycled: 85% Li, 92% Ni, 88% Mn, 91% Co recovered"
+    }
+  ]
+}

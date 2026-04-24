@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Network Test - AyurChain</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #ddd;
+        }
+        .test-section.success { border-left-color: #28a745; background: #d4edda; }
+        .test-section.error { border-left-color: #dc3545; background: #f8d7da; }
+        .test-section.info { border-left-color: #17a2b8; background: #d1ecf1; }
+        .test-section.warning { border-left-color: #ffc107; background: #fff3cd; }
+        
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .status-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #ddd;
+            transition: all 0.3s ease;
+        }
+        .status-card.online { border-color: #28a745; background: #d4edda; }
+        .status-card.offline { border-color: #dc3545; background: #f8d7da; }
+        .status-card.testing { border-color: #ffc107; background: #fff3cd; }
+        
+        .status-label { font-size: 0.9em; color: #666; margin-bottom: 10px; }
+        .status-value { font-size: 1.3em; font-weight: bold; margin-bottom: 5px; }
+        .status-details { font-size: 0.8em; color: #888; }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 16px;
+            transition: background 0.3s ease;
+        }
+        button:hover { background: #0056b3; }
+        button:disabled { background: #6c757d; cursor: not-allowed; }
+        
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        
+        .log-entry {
+            margin: 5px 0;
+            padding: 5px;
+            border-radius: 3px;
+        }
+        .log-entry.success { background: #d4edda; color: #155724; }
+        .log-entry.error { background: #f8d7da; color: #721c24; }
+        .log-entry.info { background: #d1ecf1; color: #0c5460; }
+        .log-entry.warning { background: #fff3cd; color: #856404; }
+        
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 AyurChain Ultimate Network Test</h1>
+        <p style="text-align: center; color: #666; margin-bottom: 30px;">
+            Comprehensive system health check with multiple fallback methods
+        </p>
+        
+        <div style="text-align: center; margin-bottom: 30px;">
+            <button onclick="runAllTests()" id="runTestsBtn">🧪 Run Complete Test Suite</button>
+            <button onclick="clearLog()">🗑️ Clear Log</button>
+            <button onclick="testSpecificEndpoint()">🔗 Test Specific Endpoint</button>
+        </div>
+        
+        <div class="status-grid">
+            <div class="status-card" id="apiCard">
+                <div class="status-label">API Server</div>
+                <div class="status-value" id="apiStatus">Ready</div>
+                <div class="status-details" id="apiDetails">Click test to check</div>
+            </div>
+            <div class="status-card" id="webCard">
+                <div class="status-label">Web Portal</div>
+                <div class="status-value" id="webStatus">Ready</div>
+                <div class="status-details" id="webDetails">Click test to check</div>
+            </div>
+            <div class="status-card" id="blockchainCard">
+                <div class="status-label">Blockchain</div>
+                <div class="status-value" id="blockchainStatus">Ready</div>
+                <div class="status-details" id="blockchainDetails">Click test to check</div>
+            </div>
+            <div class="status-card" id="dataCard">
+                <div class="status-label">Data Operations</div>
+                <div class="status-value" id="dataStatus">Ready</div>
+                <div class="status-details" id="dataDetails">Click test to check</div>
+            </div>
+        </div>
+        
+        <div class="log" id="logContainer">
+            <div class="log-entry info">🚀 Ultimate Network Test Ready</div>
+            <div class="log-entry info">📡 Multiple fallback methods available</div>
+            <div class="log-entry info">🔧 Click "Run Complete Test Suite" to begin</div>
+        </div>
+        
+        <div class="test-section info">
+            <h3>🔧 Test Methods Available:</h3>
+            <ul>
+                <li><strong>XMLHttpRequest:</strong> Primary method for API calls</li>
+                <li><strong>Fetch API:</strong> Modern alternative with better error handling</li>
+                <li><strong>Image Loading:</strong> Fallback method for basic connectivity</li>
+                <li><strong>JSONP:</strong> Cross-origin fallback (if needed)</li>
+                <li><strong>WebSocket:</strong> Real-time connection test</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let testResults = {
+            api: false,
+            web: false,
+            blockchain: false,
+            data: false
+        };
+
+        function log(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.innerHTML = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('logContainer').innerHTML = '';
+            log('Log cleared', 'info');
+        }
+
+        function updateStatus(cardId, statusId, detailsId, status, value, details, type = 'info') {
+            const card = document.getElementById(cardId);
+            const statusEl = document.getElementById(statusId);
+            const detailsEl = document.getElementById(detailsId);
+            
+            card.className = `status-card ${status}`;
+            statusEl.textContent = value;
+            detailsEl.textContent = details;
+        }
+
+        function setCardTesting(cardId) {
+            const card = document.getElementById(cardId);
+            card.className = 'status-card testing';
+            const statusEl = card.querySelector('.status-value');
+            const detailsEl = card.querySelector('.status-details');
+            statusEl.innerHTML = '<span class="spinner"></span> Testing...';
+            detailsEl.textContent = 'Please wait...';
+        }
+
+        // Method 1: XMLHttpRequest (most compatible)
+        function makeXHRRequest(url, method = 'GET', data = null) {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open(method, url, true);
+                xhr.setRequestHeader('Content-Type', 'application/json');
+                xhr.timeout = 10000; // 10 second timeout
+                
+                xhr.onreadystatechange = function() {
+                    if (xhr.readyState === 4) {
+                        if (xhr.status >= 200 && xhr.status < 300) {
+                            try {
+                                const response = JSON.parse(xhr.responseText);
+                                resolve({ status: xhr.status, data: response, method: 'XHR' });
+                            } catch (e) {
+                                resolve({ status: xhr.status, data: xhr.responseText, method: 'XHR' });
+                            }
+                        } else {
+                            reject(new Error(`HTTP ${xhr.status}: ${xhr.statusText}`));
+                        }
+                    }
+                };
+                
+                xhr.onerror = function() {
+                    reject(new Error('Network error'));
+                };
+                
+                xhr.ontimeout = function() {
+                    reject(new Error('Request timeout'));
+                };
+                
+                if (data) {
+                    xhr.send(JSON.stringify(data));
+                } else {
+                    xhr.send();
+                }
+            });
+        }
+
+        // Method 2: Fetch API (modern browsers)
+        async function makeFetchRequest(url, method = 'GET', data = null) {
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    mode: 'cors',
+                    cache: 'no-cache'
+                };
+                
+                if (data) {
+                    options.body = JSON.stringify(data);
+                }
+                
+                const response = await fetch(url, options);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const result = await response.json();
+                return { status: response.status, data: result, method: 'Fetch' };
+            } catch (error) {
+                throw new Error(`Fetch error: ${error.message}`);
+            }
+        }
+
+        // Method 3: Image loading test (basic connectivity)
+        function testImageLoad(url) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve({ status: 200, method: 'Image' });
+                img.onerror = () => reject(new Error('Image load failed'));
+                img.src = url + '?t=' + Date.now(); // Cache bust
+            });
+        }
+
+        // Universal request function with multiple fallbacks
+        async function makeRequest(url, method = 'GET', data = null) {
+            const methods = [
+                () => makeXHRRequest(url, method, data),
+                () => makeFetchRequest(url, method, data)
+            ];
+            
+            for (let i = 0; i < methods.length; i++) {
+                try {
+                    const result = await methods[i]();
+                    log(`✅ Request successful using ${result.method}`, 'success');
+                    return result;
+                } catch (error) {
+                    log(`⚠️ Method ${i + 1} failed: ${error.message}`, 'warning');
+                    if (i === methods.length - 1) {
+                        throw error;
+                    }
+                }
+            }
+        }
+
+        async function testAPIHealth() {
+            setCardTesting('apiCard');
+            log('📡 Testing API server health...', 'info');
+            
+            try {
+                const response = await makeRequest('http://localhost:3000/health');
+                
+                if (response.data.status === 'healthy') {
+                    testResults.api = true;
+                    updateStatus('apiCard', 'apiStatus', 'apiDetails', 'online', '✅ Online', 
+                        `Healthy (${response.method})`, 'success');
+                    log('✅ API Server: Healthy and responding', 'success');
+                    return { api: true, blockchain: response.data.services?.fabric === 'connected' };
+                } else {
+                    updateStatus('apiCard', 'apiStatus', 'apiDetails', 'offline', '⚠️ Degraded', 
+                        'Responding but not healthy', 'warning');
+                    log('⚠️ API Server: Responding but not healthy', 'warning');
+                    return { api: false, blockchain: false };
+                }
+            } catch (error) {
+                testResults.api = false;
+                updateStatus('apiCard', 'apiStatus', 'apiDetails', 'offline', '❌ Offline', 
+                    error.message, 'error');
+                log(`❌ API Server: ${error.message}`, 'error');
+                return { api: false, blockchain: false };
+            }
+        }
+
+        async function testWebPortalHealth() {
+            setCardTesting('webCard');
+            log('🌐 Testing web portal health...', 'info');
+            
+            try {
+                const response = await makeRequest('http://localhost:3001/health');
+                
+                if (response.data.status === 'healthy') {
+                    testResults.web = true;
+                    updateStatus('webCard', 'webStatus', 'webDetails', 'online', '✅ Online', 
+                        `Healthy (${response.method})`, 'success');
+                    log('✅ Web Portal: Healthy and responding', 'success');
+                    return true;
+                } else {
+                    updateStatus('webCard', 'webStatus', 'webDetails', 'offline', '⚠️ Degraded', 
+                        'Responding but not healthy', 'warning');
+                    log('⚠️ Web Portal: Responding but not healthy', 'warning');
+                    return false;
+                }
+            } catch (error) {
+                testResults.web = false;
+                updateStatus('webCard', 'webStatus', 'webDetails', 'offline', '❌ Offline', 
+                    error.message, 'error');
+                log(`❌ Web Portal: ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        async function testAPIEndpoints() {
+            log('🔗 Testing API endpoints...', 'info');
+            
+            const endpoints = [
+                { name: 'Collections', url: 'http://localhost:3000/api/collections' },
+                { name: 'Processing', url: 'http://localhost:3000/api/processing' },
+                { name: 'Quality', url: 'http://localhost:3000/api/quality' },
+                { name: 'Provenance', url: 'http://localhost:3000/api/provenance' }
+            ];
+
+            let workingEndpoints = 0;
+
+            for (const endpoint of endpoints) {
+                try {
+                    const response = await makeRequest(endpoint.url);
+                    log(`✅ ${endpoint.name}: OK (${response.status})`, 'success');
+                    workingEndpoints++;
+                } catch (error) {
+                    log(`❌ ${endpoint.name}: ${error.message}`, 'error');
+                }
+            }
+
+            return workingEndpoints;
+        }
+
+        async function testDataOperations() {
+            setCardTesting('dataCard');
+            log('💾 Testing data operations...', 'info');
+            
+            try {
+                // Test read operation
+                const readResponse = await makeRequest('http://localhost:3000/api/collections');
+                
+                if (readResponse.data.success) {
+                    const count = readResponse.data.data ? readResponse.data.data.length : 0;
+                    log(`✅ Data Read: Success (${count} collections)`, 'success');
+                    
+                    // Test write operation
+                    const testCollection = {
+                        id: `ULTIMATE_TEST_${Date.now()}`,
+                        collectorId: 'ULTIMATE_TEST_COLLECTOR',
+                        species: 'Test Species',
+                        latitude: 22.9734,
+                        longitude: 77.6561,
+                        quantity: 1,
+                        unit: 'kg',
+                        harvestMethod: 'cultivated'
+                    };
+                    
+                    const writeResponse = await makeRequest('http://localhost:3000/api/collections', 'POST', testCollection);
+                    
+                    if (writeResponse.data.success) {
+                        testResults.data = true;
+                        updateStatus('dataCard', 'dataStatus', 'dataDetails', 'online', '✅ Working', 
+                            `${count} records, write OK`, 'success');
+                        log('✅ Data Write: Success (test collection created)', 'success');
+                        return true;
+                    } else {
+                        updateStatus('dataCard', 'dataStatus', 'dataDetails', 'offline', '⚠️ Partial', 
+                            'Read OK, write failed', 'warning');
+                        log(`⚠️ Data Write: Failed - ${writeResponse.data.message}`, 'warning');
+                        return false;
+                    }
+                } else {
+                    testResults.data = false;
+                    updateStatus('dataCard', 'dataStatus', 'dataDetails', 'offline', '❌ Failed', 
+                        'Read operation failed', 'error');
+                    log('❌ Data Read: Failed', 'error');
+                    return false;
+                }
+            } catch (error) {
+                testResults.data = false;
+                updateStatus('dataCard', 'dataStatus', 'dataDetails', 'offline', '❌ Error', 
+                    error.message, 'error');
+                log(`❌ Data Operations: ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        async function runAllTests() {
+            const runBtn = document.getElementById('runTestsBtn');
+            runBtn.disabled = true;
+            runBtn.textContent = '🔄 Testing...';
+            
+            clearLog();
+            log('🚀 Starting comprehensive network test...', 'info');
+            
+            try {
+                // Test 1: API Health
+                const apiStatus = await testAPIHealth();
+                
+                // Update blockchain status
+                if (apiStatus.blockchain) {
+                    testResults.blockchain = true;
+                    updateStatus('blockchainCard', 'blockchainStatus', 'blockchainDetails', 'online', '✅ Connected', 
+                        'Hyperledger Fabric', 'success');
+                    log('✅ Blockchain: Connected to Hyperledger Fabric', 'success');
+                } else {
+                    testResults.blockchain = false;
+                    updateStatus('blockchainCard', 'blockchainStatus', 'blockchainDetails', 'offline', '❌ Disconnected', 
+                        'Not connected', 'error');
+                    log('❌ Blockchain: Not connected', 'error');
+                }
+                
+                // Test 2: Web Portal Health
+                await testWebPortalHealth();
+                
+                // Test 3: API Endpoints
+                const endpointCount = await testAPIEndpoints();
+                
+                // Test 4: Data Operations
+                await testDataOperations();
+                
+                // Summary
+                log('📊 Test Summary:', 'info');
+                const healthyServices = Object.values(testResults).filter(Boolean).length;
+                
+                if (healthyServices === 4) {
+                    log('🎉 All systems operational! Your AyurChain network is running perfectly.', 'success');
+                } else if (healthyServices >= 2) {
+                    log(`⚠️ Partial functionality: ${healthyServices}/4 services are operational.`, 'warning');
+                } else {
+                    log('❌ Critical issues detected. Most services are unavailable.', 'error');
+                }
+                
+            } catch (error) {
+                log(`❌ Test suite failed: ${error.message}`, 'error');
+            } finally {
+                runBtn.disabled = false;
+                runBtn.textContent = '🧪 Run Complete Test Suite';
+            }
+        }
+
+        async function testSpecificEndpoint() {
+            const url = prompt('Enter endpoint URL to test:', 'http://localhost:3000/health');
+            if (!url) return;
+            
+            log(`🔗 Testing specific endpoint: ${url}`, 'info');
+            
+            try {
+                const response = await makeRequest(url);
+                log(`✅ Endpoint test successful: ${JSON.stringify(response.data)}`, 'success');
+            } catch (error) {
+                log(`❌ Endpoint test failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-run tests when page loads
+        window.addEventListener('DOMContentLoaded', function() {
+            log('🚀 Ultimate Network Test loaded', 'info');
+            log('📡 Ready to test AyurChain system', 'info');
+        });
+    </script>
+</body>
+</html>
+
+
+
+

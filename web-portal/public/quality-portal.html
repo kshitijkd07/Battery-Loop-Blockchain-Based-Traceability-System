@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quality Testing Portal - AyurChain</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 { color: #333; font-size: 2em; }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .card-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #43e97b;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #43e97b;
+        }
+        .form-textarea { min-height: 100px; resize: vertical; }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-right: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .table th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+            border-bottom: 2px solid #dee2e6;
+        }
+        .table td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .table tr:hover { background: #f8f9fa; }
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-danger { background: #f8d7da; color: #721c24; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #28a745;
+        }
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #dc3545;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-value { font-size: 2.5em; font-weight: bold; }
+        .stat-label { font-size: 1em; opacity: 0.9; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 Quality Testing Portal</h1>
+            <div>
+                <button class="btn btn-secondary" onclick="window.location.href='/admin'">Dashboard</button>
+                <button class="btn btn-primary" onclick="loadData()">🔄 Refresh</button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalTests">0</div>
+                <div class="stat-label">Total Tests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="passedTests">0</div>
+                <div class="stat-label">Passed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="failedTests">0</div>
+                <div class="stat-label">Failed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="passRate">0%</div>
+                <div class="stat-label">Pass Rate</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">🔬 New Quality Test</h2>
+            <form id="qualityForm" onsubmit="submitQuality(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Test ID *</label>
+                        <input type="text" class="form-input" id="testId" required 
+                               placeholder="e.g., QUAL_001">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Collection ID *</label>
+                        <select class="form-select" id="collectionId" required>
+                            <option value="">Select collection...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Test Type *</label>
+                        <select class="form-select" id="testType" required>
+                            <option value="">Select type...</option>
+                            <option value="purity">Purity Analysis</option>
+                            <option value="moisture">Moisture Content</option>
+                            <option value="pesticide">Pesticide Residue</option>
+                            <option value="microbial">Microbial Testing</option>
+                            <option value="heavy_metals">Heavy Metals</option>
+                            <option value="dna_barcode">DNA Barcoding</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Laboratory ID *</label>
+                        <input type="text" class="form-input" id="laboratoryId" required 
+                               placeholder="e.g., LAB_001">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Test Method</label>
+                        <select class="form-select" id="testMethod">
+                            <option value="">Select method...</option>
+                            <option value="HPLC">HPLC</option>
+                            <option value="GC-MS">GC-MS</option>
+                            <option value="LC-MS">LC-MS</option>
+                            <option value="UV-VIS">UV-VIS Spectroscopy</option>
+                            <option value="PCR">PCR</option>
+                            <option value="ICP-MS">ICP-MS</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Test Result *</label>
+                        <select class="form-select" id="result" required>
+                            <option value="">Select result...</option>
+                            <option value="PASSED">PASSED</option>
+                            <option value="FAILED">FAILED</option>
+                            <option value="PENDING">PENDING</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Test Parameters (JSON)</label>
+                    <textarea class="form-textarea" id="parameters" 
+                              placeholder='{"purity":"98.5%","contaminants":"0.1%"}'></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Results Details (JSON)</label>
+                    <textarea class="form-textarea" id="results" 
+                              placeholder='{"moisture":"5.2%","ash_content":"3.1%"}'></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <textarea class="form-textarea" id="notes" 
+                              placeholder="Test observations and comments..."></textarea>
+                </div>
+                <div id="messageArea"></div>
+                <button type="submit" class="btn btn-primary">✅ Record Test Results</button>
+                <button type="button" class="btn btn-secondary" onclick="resetForm()">🔄 Reset</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">📋 Quality Test Results</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Test ID</th>
+                        <th>Collection</th>
+                        <th>Test Type</th>
+                        <th>Method</th>
+                        <th>Laboratory</th>
+                        <th>Result</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="testsTableBody">
+                    <tr><td colspan="7" style="text-align: center; padding: 20px;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            loadCollections();
+            loadData();
+            generateTestId();
+        });
+
+        function generateTestId() {
+            document.getElementById('testId').value = 'QUAL_' + Date.now();
+        }
+
+        async function loadCollections() {
+            try {
+                const response = await fetch('http://localhost:3000/api/collections');
+                const data = await response.json();
+                
+                if (data.success && data.data) {
+                    const select = document.getElementById('collectionId');
+                    select.innerHTML = '<option value="">Select collection...</option>';
+                    data.data.forEach(collection => {
+                        const option = document.createElement('option');
+                        option.value = collection.id;
+                        option.textContent = `${collection.id} - ${collection.species}`;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading collections:', error);
+            }
+        }
+
+        async function loadData() {
+            try {
+                const response = await fetch('http://localhost:3000/api/quality');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const tests = data.data || [];
+                    updateStats(tests);
+                    displayTests(tests);
+                }
+            } catch (error) {
+                console.error('Error loading quality tests:', error);
+                document.getElementById('testsTableBody').innerHTML = 
+                    '<tr><td colspan="7" style="text-align: center; color: #f44336;">Failed to load data</td></tr>';
+            }
+        }
+
+        function updateStats(tests) {
+            const totalTests = tests.length;
+            const passedTests = tests.filter(t => t.result === 'PASSED').length;
+            const failedTests = tests.filter(t => t.result === 'FAILED').length;
+            const passRate = totalTests > 0 ? Math.round((passedTests / totalTests) * 100) : 0;
+
+            document.getElementById('totalTests').textContent = totalTests;
+            document.getElementById('passedTests').textContent = passedTests;
+            document.getElementById('failedTests').textContent = failedTests;
+            document.getElementById('passRate').textContent = passRate + '%';
+        }
+
+        function displayTests(tests) {
+            const tbody = document.getElementById('testsTableBody');
+            
+            if (tests.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No quality tests yet</td></tr>';
+                return;
+            }
+
+            let html = '';
+            tests.forEach(test => {
+                const resultClass = test.result === 'PASSED' ? 'success' : 
+                                  test.result === 'FAILED' ? 'danger' : 'warning';
+                
+                html += `
+                    <tr>
+                        <td><code>${test.id}</code></td>
+                        <td>${test.collectionId || 'N/A'}</td>
+                        <td><strong>${test.testType || 'N/A'}</strong></td>
+                        <td>${test.testMethod || 'N/A'}</td>
+                        <td>${test.laboratoryId || test.labId || 'N/A'}</td>
+                        <td><span class="badge badge-${resultClass}">
+                            ${test.result || 'PENDING'}
+                        </span></td>
+                        <td>${new Date(test.createdAt || test.testDate).toLocaleDateString()}</td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        async function submitQuality(event) {
+            event.preventDefault();
+            
+            let parameters = {};
+            let results = {};
+            
+            try {
+                const paramText = document.getElementById('parameters').value.trim();
+                if (paramText) {
+                    parameters = JSON.parse(paramText);
+                }
+                
+                const resultsText = document.getElementById('results').value.trim();
+                if (resultsText) {
+                    results = JSON.parse(resultsText);
+                }
+            } catch (e) {
+                showMessage('❌ Invalid JSON in parameters or results field', 'error');
+                return;
+            }
+
+            const testData = {
+                id: document.getElementById('testId').value,
+                collectionId: document.getElementById('collectionId').value,
+                testType: document.getElementById('testType').value,
+                testMethod: document.getElementById('testMethod').value,
+                laboratoryId: document.getElementById('laboratoryId').value,
+                result: document.getElementById('result').value,
+                parameters: parameters,
+                results: results,
+                notes: document.getElementById('notes').value,
+                testDate: new Date().toISOString(),
+                status: 'COMPLETED'
+            };
+
+            try {
+                const response = await fetch('http://localhost:3000/api/quality', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(testData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('✅ Quality test recorded successfully!', 'success');
+                    resetForm();
+                    loadData();
+                } else {
+                    throw new Error(result.message || 'Failed to record test');
+                }
+            } catch (error) {
+                showMessage('❌ Error: ' + error.message, 'error');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('qualityForm').reset();
+            generateTestId();
+        }
+
+        function showMessage(message, type) {
+            const messageArea = document.getElementById('messageArea');
+            const className = type === 'success' ? 'success-message' : 'error-message';
+            messageArea.innerHTML = `<div class="${className}">${message}</div>`;
+            setTimeout(() => { messageArea.innerHTML = ''; }, 5000);
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+

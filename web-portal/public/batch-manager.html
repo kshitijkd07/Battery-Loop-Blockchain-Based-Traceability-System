@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Batch Management - AyurChain</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 { color: #333; font-size: 2em; }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .card-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .form-textarea { min-height: 100px; resize: vertical; }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-right: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .table th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+            border-bottom: 2px solid #dee2e6;
+        }
+        .table td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .table tr:hover { background: #f8f9fa; }
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-info { background: #d1ecf1; color: #0c5460; }
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #28a745;
+        }
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #dc3545;
+        }
+        .collection-selector {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .collection-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .collection-item:last-child { border-bottom: none; }
+        .collection-item input[type="checkbox"] {
+            margin-right: 10px;
+            width: 20px;
+            height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📦 Batch Management</h1>
+            <div>
+                <button class="btn btn-secondary" onclick="window.location.href='/admin'">Dashboard</button>
+                <button class="btn btn-primary" onclick="loadData()">🔄 Refresh</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">➕ Create New Batch</h2>
+            <form id="batchForm" onsubmit="submitBatch(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Batch Number *</label>
+                        <input type="text" class="form-input" id="batchNumber" required 
+                               placeholder="e.g., BATCH_001">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Product Type *</label>
+                        <input type="text" class="form-input" id="productType" required 
+                               placeholder="e.g., Ashwagandha Powder">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Manufacturer ID *</label>
+                        <input type="text" class="form-input" id="manufacturerId" required 
+                               placeholder="e.g., MFG_001">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Formulation Date</label>
+                        <input type="date" class="form-input" id="formulationDate">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Expiry Date</label>
+                        <input type="date" class="form-input" id="expiryDate">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" class="form-input" id="quantity" placeholder="e.g., 1000">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Unit</label>
+                        <select class="form-select" id="unit">
+                            <option value="kg">kg</option>
+                            <option value="g">g</option>
+                            <option value="bottles">bottles</option>
+                            <option value="packets">packets</option>
+                            <option value="units">units</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Select Collection Events for this Batch *</label>
+                    <div id="collectionSelector" class="collection-selector">
+                        <p style="color: #666;">Loading available collections...</p>
+                    </div>
+                </div>
+
+                <div id="messageArea"></div>
+                <button type="submit" class="btn btn-primary">✅ Create Batch</button>
+                <button type="button" class="btn btn-secondary" onclick="resetForm()">🔄 Reset</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">📋 All Batches</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Batch Number</th>
+                        <th>Product Type</th>
+                        <th>Manufacturer</th>
+                        <th>Collections</th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="batchesTableBody">
+                    <tr><td colspan="8" style="text-align: center; padding: 20px;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let availableCollections = [];
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadCollections();
+            loadData();
+            generateBatchNumber();
+        });
+
+        function generateBatchNumber() {
+            document.getElementById('batchNumber').value = 'BATCH_' + Date.now();
+        }
+
+        async function loadCollections() {
+            try {
+                const response = await fetch('http://localhost:3000/api/collections');
+                const data = await response.json();
+                
+                if (data.success && data.data) {
+                    availableCollections = data.data;
+                    displayCollectionSelector(data.data);
+                }
+            } catch (error) {
+                console.error('Error loading collections:', error);
+                document.getElementById('collectionSelector').innerHTML = 
+                    '<p style="color: #dc3545;">Failed to load collections</p>';
+            }
+        }
+
+        function displayCollectionSelector(collections) {
+            const selector = document.getElementById('collectionSelector');
+            
+            if (collections.length === 0) {
+                selector.innerHTML = '<p style="color: #666;">No collections available. Please create collection events first.</p>';
+                return;
+            }
+
+            let html = '';
+            collections.forEach(collection => {
+                html += `
+                    <div class="collection-item">
+                        <input type="checkbox" id="coll_${collection.id}" value="${collection.id}">
+                        <label for="coll_${collection.id}" style="flex: 1; cursor: pointer;">
+                            <strong>${collection.id}</strong> - ${collection.species} 
+                            (${collection.quantity} ${collection.unit}, ${collection.collectorId})
+                        </label>
+                    </div>
+                `;
+            });
+            selector.innerHTML = html;
+        }
+
+        async function loadData() {
+            try {
+                const response = await fetch('http://localhost:3000/api/batches');
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayBatches(data.data || []);
+                }
+            } catch (error) {
+                console.error('Error loading batches:', error);
+                document.getElementById('batchesTableBody').innerHTML = 
+                    '<tr><td colspan="8" style="text-align: center; color: #f44336;">Failed to load data</td></tr>';
+            }
+        }
+
+        function displayBatches(batches) {
+            const tbody = document.getElementById('batchesTableBody');
+            
+            if (batches.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center;">No batches yet</td></tr>';
+                return;
+            }
+
+            let html = '';
+            batches.forEach(batch => {
+                const statusClass = batch.status === 'CREATED' ? 'success' : 
+                                  batch.status === 'IN_PRODUCTION' ? 'warning' : 'info';
+                
+                html += `
+                    <tr>
+                        <td><code>${batch.batchNumber}</code></td>
+                        <td>${batch.productType}</td>
+                        <td>${batch.manufacturerId}</td>
+                        <td>${batch.collectionIds ? batch.collectionIds.length : 0}</td>
+                        <td>${batch.quantity || 'N/A'} ${batch.unit || ''}</td>
+                        <td><span class="badge badge-${statusClass}">${batch.status}</span></td>
+                        <td>${new Date(batch.createdAt).toLocaleDateString()}</td>
+                        <td>
+                            <button class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.9em;" 
+                                    onclick="viewBatch('${batch.id}')">View</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        async function submitBatch(event) {
+            event.preventDefault();
+            
+            // Get selected collection IDs
+            const selectedCollections = [];
+            availableCollections.forEach(collection => {
+                const checkbox = document.getElementById(`coll_${collection.id}`);
+                if (checkbox && checkbox.checked) {
+                    selectedCollections.push(collection.id);
+                }
+            });
+
+            if (selectedCollections.length === 0) {
+                showMessage('❌ Please select at least one collection event for this batch', 'error');
+                return;
+            }
+
+            const batchData = {
+                batchNumber: document.getElementById('batchNumber').value,
+                productType: document.getElementById('productType').value,
+                manufacturerId: document.getElementById('manufacturerId').value,
+                formulationDate: document.getElementById('formulationDate').value || new Date().toISOString(),
+                expiryDate: document.getElementById('expiryDate').value,
+                quantity: parseFloat(document.getElementById('quantity').value) || 0,
+                unit: document.getElementById('unit').value,
+                collectionIds: selectedCollections,
+                metadata: {
+                    createdBy: 'system',
+                    createdAt: new Date().toISOString()
+                }
+            };
+
+            try {
+                const response = await fetch('http://localhost:3000/api/batches', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(batchData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('✅ Batch created successfully!', 'success');
+                    resetForm();
+                    loadData();
+                } else {
+                    throw new Error(result.message || 'Failed to create batch');
+                }
+            } catch (error) {
+                showMessage('❌ Error: ' + error.message, 'error');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('batchForm').reset();
+            generateBatchNumber();
+            // Uncheck all checkboxes
+            availableCollections.forEach(collection => {
+                const checkbox = document.getElementById(`coll_${collection.id}`);
+                if (checkbox) checkbox.checked = false;
+            });
+        }
+
+        function showMessage(message, type) {
+            const messageArea = document.getElementById('messageArea');
+            const className = type === 'success' ? 'success-message' : 'error-message';
+            messageArea.innerHTML = `<div class="${className}">${message}</div>`;
+            setTimeout(() => { messageArea.innerHTML = ''; }, 5000);
+        }
+
+        function viewBatch(batchId) {
+            alert('Batch details view - Feature coming soon!\nBatch ID: ' + batchId);
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+

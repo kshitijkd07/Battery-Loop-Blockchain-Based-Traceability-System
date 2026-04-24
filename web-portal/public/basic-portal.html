@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AyurChain - Basic Blockchain Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid #e9ecef;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #43e97b;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #43e97b;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-bar {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .status-online {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-offline {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .data-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .blockchain-badge {
+            background: #28a745;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .offline-badge {
+            background: #dc3545;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌿 AyurChain</h1>
+            <p>Basic Blockchain Portal for Herb Collection Data</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Add Data Section -->
+            <div class="section">
+                <h2>📝 Add Collection Data</h2>
+                
+                <div id="statusBar" class="status-bar status-offline">
+                    🔴 Checking connection...
+                </div>
+
+                <div id="messageArea"></div>
+
+                <form id="collectionForm">
+                    <div class="form-group">
+                        <label for="collectionId">Collection ID:</label>
+                        <input type="text" id="collectionId" name="collectionId" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="collectorId">Collector ID:</label>
+                        <input type="text" id="collectorId" name="collectorId" placeholder="e.g., FARMER_001" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="species">Herb Species:</label>
+                        <input type="text" id="species" name="species" placeholder="e.g., Ashwagandha" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quantity">Quantity:</label>
+                        <input type="number" id="quantity" name="quantity" min="0" step="0.1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="unit">Unit:</label>
+                        <select id="unit" name="unit" required>
+                            <option value="">Select Unit</option>
+                            <option value="kg">Kilograms (kg)</option>
+                            <option value="g">Grams (g)</option>
+                            <option value="lbs">Pounds (lbs)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="harvestMethod">Harvest Method:</label>
+                        <select id="harvestMethod" name="harvestMethod" required>
+                            <option value="">Select Method</option>
+                            <option value="wild">Wild Collection</option>
+                            <option value="cultivated">Cultivated</option>
+                            <option value="organic">Organic</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes">Notes (Optional):</label>
+                        <textarea id="notes" name="notes" rows="3" placeholder="Additional information about the collection..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn" id="submitBtn">
+                        ✅ Add to Blockchain
+                    </button>
+                </form>
+            </div>
+
+            <!-- Fetch Data Section -->
+            <div class="section">
+                <h2>📊 View Collection Data</h2>
+                
+                <div style="margin-bottom: 20px;">
+                    <button class="btn" id="loadDataBtn" onclick="loadAllData()">
+                        🔄 Load All Data
+                    </button>
+                </div>
+
+                <div id="dataArea">
+                    <div class="loading">
+                        Click "Load All Data" to fetch collection records from blockchain
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isOnline = false;
+        let allCollections = [];
+
+        // Initialize the portal
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Basic portal loaded');
+            // Generate a unique collection ID
+            document.getElementById('collectionId').value = 'COLL_' + Date.now();
+            
+            // Check network status immediately
+            console.log('Running initial network check...');
+            checkNetworkStatus();
+            
+            // Set up form submission
+            document.getElementById('collectionForm').addEventListener('submit', handleFormSubmit);
+            
+            // Check network status every 30 seconds
+            setInterval(checkNetworkStatus, 30000);
+            
+            // Add manual test button
+            const testBtn = document.createElement('button');
+            testBtn.textContent = '🔍 Test Connection';
+            testBtn.style.cssText = 'margin-top: 10px; padding: 8px 16px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;';
+            testBtn.onclick = function() {
+                console.log('Manual connection test triggered');
+                checkNetworkStatus();
+            };
+            document.getElementById('statusBar').parentNode.insertBefore(testBtn, document.getElementById('statusBar').nextSibling);
+        });
+
+        function checkNetworkStatus() {
+            console.log('Checking network status...');
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', 'http://localhost:3000/health', true);
+            xhr.timeout = 5000;
+            
+            xhr.onload = function() {
+                console.log('Network check response:', xhr.status, xhr.responseText);
+                if (xhr.status === 200) {
+                    try {
+                        const result = JSON.parse(xhr.responseText);
+                        console.log('Parsed result:', result);
+                        if (result.status === 'healthy') {
+                            updateStatus(true);
+                        } else {
+                            updateStatus(false);
+                        }
+                    } catch (e) {
+                        console.error('Parse error:', e);
+                        updateStatus(false);
+                    }
+                } else {
+                    console.error('HTTP error:', xhr.status);
+                    updateStatus(false);
+                }
+            };
+            
+            xhr.onerror = function() {
+                console.error('Network error');
+                updateStatus(false);
+            };
+            
+            xhr.ontimeout = function() {
+                console.error('Request timeout');
+                updateStatus(false);
+            };
+            
+            xhr.send();
+        }
+
+        function updateStatus(online) {
+            console.log('Updating status to:', online ? 'Online' : 'Offline');
+            isOnline = online;
+            const statusBar = document.getElementById('statusBar');
+            
+            if (online) {
+                statusBar.className = 'status-bar status-online';
+                statusBar.innerHTML = '🟢 Connected to Blockchain Network';
+            } else {
+                statusBar.className = 'status-bar status-offline';
+                statusBar.innerHTML = '🔴 Offline - Data will be saved locally';
+            }
+        }
+
+        function showMessage(message, type = 'info') {
+            const messageArea = document.getElementById('messageArea');
+            messageArea.innerHTML = `<div class="message ${type}">${message}</div>`;
+            
+            setTimeout(() => {
+                messageArea.innerHTML = '';
+            }, 5000);
+        }
+
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Adding to Blockchain...';
+            
+            const formData = new FormData(event.target);
+            
+            // Validate required fields
+            const requiredFields = ['collectionId', 'collectorId', 'species', 'quantity', 'unit', 'harvestMethod'];
+            for (const field of requiredFields) {
+                if (!formData.get(field) || formData.get(field).trim() === '') {
+                    showMessage(`❌ Please fill in the ${field} field`, 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '✅ Add to Blockchain';
+                    return;
+                }
+            }
+            
+            const collectionData = {
+                id: formData.get('collectionId').trim(),
+                collectorId: formData.get('collectorId').trim(),
+                species: formData.get('species').trim(),
+                quantity: parseFloat(formData.get('quantity')),
+                unit: formData.get('unit'),
+                harvestMethod: formData.get('harvestMethod'),
+                notes: formData.get('notes') || '',
+                latitude: 22.9734, // Default coordinates for India
+                longitude: 77.6561
+            };
+            
+            // Validate quantity
+            if (isNaN(collectionData.quantity) || collectionData.quantity <= 0) {
+                showMessage('❌ Please enter a valid quantity (number greater than 0)', 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = '✅ Add to Blockchain';
+                return;
+            }
+            
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', 'http://localhost:3000/api/collections', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.timeout = 10000;
+            
+            xhr.onload = function() {
+                console.log('Form submission response:', xhr.status, xhr.responseText);
+                
+                if (xhr.status === 200 || xhr.status === 201) {
+                    try {
+                        const result = JSON.parse(xhr.responseText);
+                        if (result.success) {
+                            showMessage('✅ Collection successfully added to blockchain!', 'success');
+                            
+                            // Reset form with new ID
+                            document.getElementById('collectionId').value = 'COLL_' + Date.now();
+                            event.target.reset();
+                            document.getElementById('collectionId').value = 'COLL_' + Date.now();
+                            
+                            // Refresh data if we're viewing it
+                            if (allCollections.length > 0) {
+                                loadAllData();
+                            }
+                        } else {
+                            showMessage('⚠️ Error: ' + (result.message || 'Unknown error'), 'error');
+                        }
+                    } catch (e) {
+                        console.error('Parse error:', e);
+                        showMessage('⚠️ Error parsing response', 'error');
+                    }
+                } else if (xhr.status === 400) {
+                    try {
+                        const error = JSON.parse(xhr.responseText);
+                        showMessage('❌ Validation Error: ' + (error.message || 'Invalid data'), 'error');
+                    } catch (e) {
+                        showMessage('❌ Bad Request: Please check your input data', 'error');
+                    }
+                } else {
+                    showMessage('⚠️ Server error (' + xhr.status + ')', 'error');
+                }
+                
+                submitBtn.disabled = false;
+                submitBtn.textContent = '✅ Add to Blockchain';
+            };
+            
+            xhr.onerror = function() {
+                showMessage('⚠️ Network error. Please check your connection.', 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = '✅ Add to Blockchain';
+            };
+            
+            xhr.ontimeout = function() {
+                showMessage('⚠️ Request timeout. Please try again.', 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = '✅ Add to Blockchain';
+            };
+            
+            xhr.send(JSON.stringify(collectionData));
+        }
+
+        function loadAllData() {
+            const loadBtn = document.getElementById('loadDataBtn');
+            const dataArea = document.getElementById('dataArea');
+            
+            loadBtn.disabled = true;
+            loadBtn.textContent = '⏳ Loading...';
+            dataArea.innerHTML = '<div class="loading">Loading collection data from blockchain...</div>';
+            
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', 'http://localhost:3000/api/collections', true);
+            xhr.timeout = 10000;
+            
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    try {
+                        const result = JSON.parse(xhr.responseText);
+                        if (result.success && result.data) {
+                            allCollections = result.data;
+                            displayData(allCollections);
+                            showMessage(`✅ Loaded ${allCollections.length} collection records`, 'success');
+                        } else {
+                            dataArea.innerHTML = '<div class="message error">No data available</div>';
+                        }
+                    } catch (e) {
+                        dataArea.innerHTML = '<div class="message error">Error parsing data</div>';
+                    }
+                } else {
+                    dataArea.innerHTML = '<div class="message error">Error loading data (Status: ' + xhr.status + ')</div>';
+                }
+                
+                loadBtn.disabled = false;
+                loadBtn.textContent = '🔄 Load All Data';
+            };
+            
+            xhr.onerror = function() {
+                dataArea.innerHTML = '<div class="message error">Network error. Please check your connection.</div>';
+                loadBtn.disabled = false;
+                loadBtn.textContent = '🔄 Load All Data';
+            };
+            
+            xhr.ontimeout = function() {
+                dataArea.innerHTML = '<div class="message error">Request timeout. Please try again.</div>';
+                loadBtn.disabled = false;
+                loadBtn.textContent = '🔄 Load All Data';
+            };
+            
+            xhr.send();
+        }
+
+        function displayData(collections) {
+            const dataArea = document.getElementById('dataArea');
+            
+            if (collections.length === 0) {
+                dataArea.innerHTML = '<div class="message info">No collection data found</div>';
+                return;
+            }
+            
+            let html = `
+                <div style="margin-bottom: 15px;">
+                    <strong>Total Collections: ${collections.length}</strong>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Collector</th>
+                            <th>Species</th>
+                            <th>Quantity</th>
+                            <th>Method</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            collections.forEach(collection => {
+                const date = new Date(collection.createdAt || collection.timestamp).toLocaleDateString();
+                const blockchainStatus = collection.blockchainStored ? 
+                    '<span class="blockchain-badge">On Blockchain</span>' : 
+                    '<span class="offline-badge">Offline</span>';
+                
+                html += `
+                    <tr>
+                        <td>${collection.id}</td>
+                        <td>${collection.collectorId}</td>
+                        <td>${collection.species}</td>
+                        <td>${collection.quantity} ${collection.unit}</td>
+                        <td>${collection.harvestMethod}</td>
+                        <td>${blockchainStatus}</td>
+                        <td>${date}</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            dataArea.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

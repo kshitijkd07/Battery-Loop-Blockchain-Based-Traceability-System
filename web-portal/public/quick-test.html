@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AyurChain - Quick Test</title>
+    <script src="/js/translations.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .language-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .language-switcher select {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 16px;
+            color: #333;
+            cursor: pointer;
+        }
+        .voice-controls {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .voice-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .voice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .voice-btn.listening {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .status {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #28a745;
+        }
+        .test-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #667eea;
+            margin: 20px 0 10px 0;
+        }
+        .feedback {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            z-index: 1000;
+            font-size: 14px;
+            max-width: 300px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Language Switcher -->
+    <div class="language-switcher">
+        <select id="languageSelect" onchange="changeLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="mr">मराठी</option>
+            <option value="pa">ਪੰਜਾਬੀ</option>
+            <option value="ta">தமிழ்</option>
+            <option value="te">తెలుగు</option>
+            <option value="bn">বাংলা</option>
+            <option value="gu">ગુજરાતી</option>
+        </select>
+    </div>
+
+    <div class="container">
+        <h1 data-translate="title">🌿 AyurChain Quick Test</h1>
+        
+        <div class="status">
+            <h2>System Status</h2>
+            <p><strong>Language Manager:</strong> <span id="langStatus">Loading...</span></p>
+            <p><strong>Voice Manager:</strong> <span id="voiceStatus">Loading...</span></p>
+            <p><strong>Current Language:</strong> <span id="currentLang">-</span></p>
+            <p><strong>Speech Recognition:</strong> <span id="speechStatus">Checking...</span></p>
+            <p><strong>Network Status:</strong> <span id="networkStatus">Checking...</span></p>
+        </div>
+
+        <h2>Voice Controls</h2>
+        <div class="voice-controls">
+            <button class="voice-btn" id="voiceBtn" onclick="toggleVoiceInput()">
+                🎤 Voice Input
+            </button>
+            <button class="voice-btn" onclick="testVoiceCommand('submit')">
+                ✅ Test Submit
+            </button>
+            <button class="voice-btn" onclick="testVoiceCommand('clear')">
+                🗑️ Test Clear
+            </button>
+            <button class="voice-btn" onclick="testVoiceCommand('location')">
+                📍 Test Location
+            </button>
+        </div>
+
+        <h2>Test Form</h2>
+        <div class="test-form">
+            <div class="form-group">
+                <label data-translate="collectorId">Collector ID</label>
+                <input type="text" id="testCollectorId" placeholder="Enter collector ID">
+            </div>
+            <div class="form-group">
+                <label data-translate="species">Species</label>
+                <input type="text" id="testSpecies" placeholder="Enter species">
+            </div>
+            <div class="form-group">
+                <label data-translate="quantity">Quantity</label>
+                <input type="number" id="testQuantity" placeholder="Enter quantity">
+            </div>
+            <button class="voice-btn" onclick="clearTestForm()">
+                🗑️ Clear Form
+            </button>
+        </div>
+
+        <h2>Instructions</h2>
+        <div class="test-form">
+            <h3>How to Test:</h3>
+            <ol>
+                <li><strong>Language Switching:</strong> Use the dropdown to change languages</li>
+                <li><strong>Voice Commands:</strong> Click voice button and speak commands</li>
+                <li><strong>Form Testing:</strong> Fill the test form and use voice to clear it</li>
+                <li><strong>Network:</strong> Check if API server is responding</li>
+            </ol>
+            
+            <h3>Voice Commands by Language:</h3>
+            <ul>
+                <li><strong>English:</strong> "submit", "clear", "location"</li>
+                <li><strong>Hindi:</strong> "जमा करें", "साफ करें", "स्थान"</li>
+                <li><strong>Marathi:</strong> "सबमिट करा", "साफ करा", "स्थान"</li>
+                <li><strong>Punjabi:</strong> "ਸਬਮਿਟ ਕਰੋ", "ਸਾਫ਼ ਕਰੋ", "ਸਥਾਨ"</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Test functions
+        function changeLanguage(langCode) {
+            console.log('Changing language to:', langCode);
+            if (window.languageManager) {
+                window.languageManager.setLanguage(langCode);
+                localStorage.setItem('ayurchain_language', langCode);
+                updateStatus();
+            } else {
+                console.error('Language manager not available');
+                alert('Language manager not available');
+            }
+        }
+
+        function toggleVoiceInput() {
+            console.log('Toggling voice input');
+            if (window.voiceManager) {
+                if (window.voiceManager.isListening) {
+                    window.voiceManager.stopListening();
+                } else {
+                    window.voiceManager.startListening();
+                }
+            } else {
+                console.error('Voice manager not available');
+                alert('Voice manager not available');
+            }
+        }
+
+        function testVoiceCommand(command) {
+            console.log('Testing voice command:', command);
+            if (window.voiceManager) {
+                window.voiceManager.processVoiceCommand(command);
+            } else {
+                alert('Voice manager not available');
+            }
+        }
+
+        function clearTestForm() {
+            document.getElementById('testCollectorId').value = '';
+            document.getElementById('testSpecies').value = '';
+            document.getElementById('testQuantity').value = '';
+            
+            if (window.voiceManager) {
+                window.voiceManager.showVoiceFeedback('Test form cleared');
+            }
+        }
+
+        function updateStatus() {
+            const langStatus = document.getElementById('langStatus');
+            const voiceStatus = document.getElementById('voiceStatus');
+            const currentLang = document.getElementById('currentLang');
+            const speechStatus = document.getElementById('speechStatus');
+            const networkStatus = document.getElementById('networkStatus');
+
+            if (window.languageManager) {
+                langStatus.textContent = '✅ Available';
+                currentLang.textContent = window.languageManager.getLanguageName(window.languageManager.currentLanguage);
+            } else {
+                langStatus.textContent = '❌ Not Available';
+            }
+
+            if (window.voiceManager) {
+                voiceStatus.textContent = '✅ Available';
+            } else {
+                voiceStatus.textContent = '❌ Not Available';
+            }
+
+            // Check speech recognition support
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                speechStatus.textContent = '✅ Supported';
+            } else {
+                speechStatus.textContent = '❌ Not Supported';
+            }
+
+            // Check network status
+            fetch('http://localhost:3000/health')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.services && data.services.fabric === 'connected') {
+                        networkStatus.textContent = '✅ Connected';
+                    } else {
+                        networkStatus.textContent = '⚠️ Partial';
+                    }
+                })
+                .catch(error => {
+                    networkStatus.textContent = '❌ Offline';
+                });
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page loaded, checking managers...');
+            
+            // Wait a bit for scripts to load
+            setTimeout(() => {
+                updateStatus();
+                
+                // Set saved language or detect browser language
+                const savedLang = localStorage.getItem('ayurchain_language');
+                const languageSelect = document.getElementById('languageSelect');
+                
+                if (savedLang && window.languageManager) {
+                    languageSelect.value = savedLang;
+                    window.languageManager.setLanguage(savedLang);
+                } else if (window.languageManager) {
+                    languageSelect.value = window.languageManager.currentLanguage;
+                }
+
+                // Update UI with translations
+                if (window.languageManager) {
+                    window.languageManager.updateUI();
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
+
+
+
+

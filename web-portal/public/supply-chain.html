@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B-LOOP - Supply Chain Management</title>
+    <script src="/config.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #065f46 0%, #064e3b 50%, #022c22 100%);
+            color: white;
+            padding: 30px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .nav {
+            background: white;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav a {
+            color: #667eea;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .nav a:hover, .nav a.active {
+            background: #f0f0f0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .transfer-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        .transfer-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .transfer-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .supply-chain-display {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+        }
+
+        .battery-search {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .supply-chain-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 20px;
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            border-radius: 50%;
+            border: 3px solid white;
+        }
+
+        .timeline-item.completed {
+            border-left-color: #28a745;
+        }
+
+        .timeline-item.completed::before {
+            background: #28a745;
+        }
+
+        .timeline-date {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .timeline-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .timeline-description {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-oem { background: #e3f2fd; color: #1976d2; }
+        .status-company { background: #f3e5f5; color: #7b1fa2; }
+        .status-customer { background: #e8f5e8; color: #388e3c; }
+
+        @media (max-width: 768px) {
+            .transfer-form {
+                grid-template-columns: 1fr;
+            }
+
+            .nav {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔗 B-LOOP Supply Chain Management</h1>
+        <div class="subtitle">Track battery lifecycle from OEM to customer</div>
+    </div>
+
+    <div class="nav">
+        <a href="/oem-dashboard">OEM Dashboard</a>
+        <a href="/marketplace" class="active">Marketplace</a>
+        <a href="/supply-chain">Supply Chain</a>
+        <a href="/battery-passport">Battery Passport</a>
+    </div>
+
+    <div class="container">
+        <!-- Transfer to Company Section -->
+        <div class="transfer-section">
+            <h2>🏭 Transfer to Company/Distributor</h2>
+            <form id="companyTransferForm" class="transfer-form">
+                <div class="form-group">
+                    <label for="batteryIdCompany">Battery ID</label>
+                    <input type="text" id="batteryIdCompany" placeholder="e.g., BAT-2025-001" required>
+                </div>
+                <div class="form-group">
+                    <label for="companyId">Company ID</label>
+                    <input type="text" id="companyId" placeholder="e.g., COMP-001" required>
+                </div>
+                <div class="form-group">
+                    <label for="companyName">Company Name</label>
+                    <input type="text" id="companyName" placeholder="e.g., ABC Distributors" required>
+                </div>
+                <div class="form-group">
+                    <label for="transferReason">Transfer Reason</label>
+                    <select id="transferReason">
+                        <option value="distribution">Distribution</option>
+                        <option value="sale">Sale</option>
+                        <option value="logistics">Logistics Transfer</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="companyLocation">Location</label>
+                    <input type="text" id="companyLocation" placeholder="e.g., Mumbai Warehouse">
+                </div>
+                <div class="form-group">
+                    <label for="companyNotes">Notes</label>
+                    <textarea id="companyNotes" placeholder="Additional transfer details..."></textarea>
+                </div>
+                <div style="grid-column: span 2; text-align: center;">
+                    <button type="submit" class="btn btn-primary">Transfer to Company</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Transfer to Customer Section -->
+        <div class="transfer-section">
+            <h2>👤 Transfer to Customer</h2>
+            <form id="customerTransferForm" class="transfer-form">
+                <div class="form-group">
+                    <label for="batteryIdCustomer">Battery ID</label>
+                    <input type="text" id="batteryIdCustomer" placeholder="e.g., BAT-2025-001" required>
+                </div>
+                <div class="form-group">
+                    <label for="customerId">Customer ID</label>
+                    <input type="text" id="customerId" placeholder="e.g., CUST-001" required>
+                </div>
+                <div class="form-group">
+                    <label for="customerName">Customer Name</label>
+                    <input type="text" id="customerName" placeholder="e.g., John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label for="customerType">Customer Type</label>
+                    <select id="customerType">
+                        <option value="CUSTOMER">Individual Customer</option>
+                        <option value="RETAILER">Retailer/Dealer</option>
+                        <option value="BUSINESS">Business</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="purchasePrice">Purchase Price (₹)</label>
+                    <input type="number" id="purchasePrice" placeholder="15000" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="warrantyPeriod">Warranty Period (days)</label>
+                    <input type="number" id="warrantyPeriod" placeholder="365" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="customerLocation">Delivery Location</label>
+                    <input type="text" id="customerLocation" placeholder="e.g., Delhi, India">
+                </div>
+                <div class="form-group">
+                    <label for="customerNotes">Notes</label>
+                    <textarea id="customerNotes" placeholder="Sale details, warranty info..."></textarea>
+                </div>
+                <div style="grid-column: span 2; text-align: center;">
+                    <button type="submit" class="btn btn-primary">Transfer to Customer</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Supply Chain History Section -->
+        <div class="supply-chain-display">
+            <h2>📊 Battery Supply Chain History</h2>
+            <div class="battery-search">
+                <div class="form-group" style="margin: 0;">
+                    <label for="searchBatteryId">Battery ID</label>
+                    <input type="text" id="searchBatteryId" placeholder="Enter battery ID to view history">
+                </div>
+                <button onclick="loadSupplyChain()" class="btn btn-secondary">View History</button>
+            </div>
+
+            <div id="supplyChainDisplay" class="supply-chain-timeline">
+                <p style="color: #666; font-style: italic;">Enter a battery ID above to view its supply chain history.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Transfer to Company
+        document.getElementById('companyTransferForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                companyId: document.getElementById('companyId').value,
+                companyName: document.getElementById('companyName').value,
+                transferReason: document.getElementById('transferReason').value,
+                location: document.getElementById('companyLocation').value,
+                notes: document.getElementById('companyNotes').value
+            };
+
+            try {
+                const response = await fetch(`/api/batteries/${document.getElementById('batteryIdCompany').value}/transfer-to-company`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('✅ Battery transferred to company successfully!');
+                    document.getElementById('companyTransferForm').reset();
+                } else {
+                    alert('❌ Transfer failed: ' + (result.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Transfer error:', error);
+                alert('❌ Transfer failed. Please try again.');
+            }
+        });
+
+        // Transfer to Customer
+        document.getElementById('customerTransferForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                customerId: document.getElementById('customerId').value,
+                customerName: document.getElementById('customerName').value,
+                customerType: document.getElementById('customerType').value,
+                purchasePrice: parseFloat(document.getElementById('purchasePrice').value) || null,
+                warrantyPeriod: parseInt(document.getElementById('warrantyPeriod').value) || null,
+                location: document.getElementById('customerLocation').value,
+                notes: document.getElementById('customerNotes').value
+            };
+
+            try {
+                const response = await fetch(`/api/batteries/${document.getElementById('batteryIdCustomer').value}/transfer-to-customer`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('✅ Battery transferred to customer successfully!');
+                    document.getElementById('customerTransferForm').reset();
+                } else {
+                    alert('❌ Transfer failed: ' + (result.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Transfer error:', error);
+                alert('❌ Transfer failed. Please try again.');
+            }
+        });
+
+        // Load Supply Chain History
+        async function loadSupplyChain() {
+            const batteryId = document.getElementById('searchBatteryId').value;
+            if (!batteryId) {
+                alert('Please enter a battery ID');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/batteries/${batteryId}/supply-chain`);
+                const result = await response.json();
+
+                if (result.success) {
+                    displaySupplyChain(result.data);
+                } else {
+                    document.getElementById('supplyChainDisplay').innerHTML =
+                        '<p style="color: #dc3545;">❌ Failed to load supply chain: ' + (result.message || 'Unknown error') + '</p>';
+                }
+            } catch (error) {
+                console.error('Supply chain load error:', error);
+                document.getElementById('supplyChainDisplay').innerHTML =
+                    '<p style="color: #dc3545;">❌ Failed to load supply chain history.</p>';
+            }
+        }
+
+        function displaySupplyChain(data) {
+            const container = document.getElementById('supplyChainDisplay');
+
+            if (!data.supplyChain || data.supplyChain.length === 0) {
+                container.innerHTML = '<p style="color: #666; font-style: italic;">No supply chain history found for this battery.</p>';
+                return;
+            }
+
+            const timelineHtml = data.supplyChain.map(stage => {
+                const date = new Date(stage.timestamp).toLocaleDateString();
+                const time = new Date(stage.timestamp).toLocaleTimeString();
+
+                let statusClass = 'status-oem';
+                if (stage.stage.includes('COMPANY')) statusClass = 'status-company';
+                if (stage.stage.includes('CUSTOMER') || stage.stage.includes('RETAILER')) statusClass = 'status-customer';
+
+                return `
+                    <div class="timeline-item completed">
+                        <div class="timeline-date">${date} ${time}</div>
+                        <div class="timeline-title">
+                            ${getStageName(stage.stage)}
+                            <span class="status-badge ${statusClass}">${stage.stage.replace('_', ' ')}</span>
+                        </div>
+                        <div class="timeline-description">${stage.description}</div>
+                        ${stage.location ? `<div style="color: #666; font-size: 13px; margin-top: 5px;">📍 ${stage.location}</div>` : ''}
+                        ${stage.actor ? `<div style="color: #666; font-size: 13px; margin-top: 5px;">🏢 ${stage.actor.name || stage.actor.id}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = timelineHtml;
+        }
+
+        function getStageName(stage) {
+            const names = {
+                'OEM_REGISTRATION': '🔋 OEM Registration',
+                'TO_COMPANY': '🏭 To Company',
+                'TO_RETAILER': '🏪 To Retailer',
+                'TO_CUSTOMER': '👤 To Customer',
+                'MARKETPLACE_SALE': '🏪 Marketplace Sale',
+                'TRANSFER': '🔄 Ownership Transfer'
+            };
+            return names[stage] || stage;
+        }
+
+        // Allow Enter key to search
+        document.getElementById('searchBatteryId').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                loadSupplyChain();
+            }
+        });
+    </script>
+</body>
+</html>
+

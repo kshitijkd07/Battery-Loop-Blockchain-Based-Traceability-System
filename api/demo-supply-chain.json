@@ -1,0 +1,138 @@
+[
+  {
+    "batteryId": "batch-2024-q1-001",
+    "stage": "OEM_REGISTRATION",
+    "timestamp": "2024-01-15T10:00:00.000Z",
+    "actor": "oem-tata-001",
+    "location": "Tata Power EV Factory, Pimpri-Chinchwad",
+    "description": "Battery manufactured in Batch BATCH-2024-Q1-LFP-100"
+  },
+  {
+    "batteryId": "batch-2024-q1-001",
+    "stage": "HEALTH_ASSESSMENT",
+    "timestamp": "2024-01-15T14:30:00.000Z",
+    "actor": "oem-tata-001",
+    "location": "Tata Power Quality Lab",
+    "description": "Initial health assessment: 100% capacity"
+  },
+  {
+    "batteryId": "batch-2024-q1-002",
+    "stage": "OEM_REGISTRATION",
+    "timestamp": "2024-01-16T11:00:00.000Z",
+    "actor": "oem-tata-001",
+    "location": "Tata Power EV Factory",
+    "description": "Battery manufactured and transferred to distributor"
+  },
+  {
+    "batteryId": "batch-2024-q1-002",
+    "stage": "TO_COMPANY",
+    "timestamp": "2024-01-22T14:30:00.000Z",
+    "actor": "dist-reliance-001",
+    "location": "Reliance Energy Solutions, Mumbai",
+    "description": "Transferred to Reliance Energy Solutions"
+  },
+  {
+    "batteryId": "batch-2024-q1-003",
+    "stage": "OEM_REGISTRATION",
+    "timestamp": "2024-01-17T12:00:00.000Z",
+    "actor": "oem-tata-001",
+    "location": "Tata Power EV Factory",
+    "description": "Battery manufactured for data center use"
+  },
+  {
+    "batteryId": "batch-2024-q1-003",
+    "stage": "TO_COMPANY",
+    "timestamp": "2024-01-25T11:00:00.000Z",
+    "actor": "dist-reliance-001",
+    "location": "Reliance Energy Solutions, Mumbai",
+    "description": "Transferred to Reliance for distribution"
+  },
+  {
+    "batteryId": "batch-2024-q1-003",
+    "stage": "TO_CUSTOMER",
+    "timestamp": "2024-02-01T16:20:00.000Z",
+    "actor": "cust-tcs-001",
+    "location": "TCS Data Center, Pune",
+    "description": "Sold to TCS for ₹1,85,000 with 8-year warranty"
+  },
+  {
+    "batteryId": "batch-2024-q1-003",
+    "stage": "MARKETPLACE_LISTING",
+    "timestamp": "2024-08-15T14:00:00.000Z",
+    "actor": "cust-tcs-001",
+    "location": "B-LOOP Marketplace",
+    "description": "Listed for second-life use at ₹75,000"
+  },
+  {
+    "batteryId": "batch-2024-q1-004",
+    "stage": "OEM_REGISTRATION",
+    "timestamp": "2024-01-20T13:00:00.000Z",
+    "actor": "oem-tata-001",
+    "location": "Tata Power EV Factory",
+    "description": "Premium NMC battery manufactured"
+  },
+  {
+    "batteryId": "batch-2024-q1-004",
+    "stage": "TO_COMPANY",
+    "timestamp": "2024-01-28T10:30:00.000Z",
+    "actor": "dist-reliance-001",
+    "location": "Reliance Energy Solutions, Mumbai",
+    "description": "Transferred to Reliance for premium distribution"
+  },
+  {
+    "batteryId": "batch-2024-q1-004",
+    "stage": "TO_CUSTOMER",
+    "timestamp": "2024-02-15T11:45:00.000Z",
+    "actor": "cust-tcs-001",
+    "location": "TCS Data Center, Pune",
+    "description": "Sold to TCS for ₹2,75,000 for critical backup"
+  },
+  {
+    "batteryId": "batch-2024-q1-004",
+    "stage": "REFURBISHMENT_COMPLETE",
+    "timestamp": "2024-08-15T10:45:00.000Z",
+    "actor": "dist-volt-001",
+    "location": "VoltX Solutions, Hyderabad",
+    "description": "Refurbished to 135kWh (90% capacity), ready for second-life"
+  },
+  {
+    "batteryId": "batch-2024-q1-004",
+    "stage": "MARKETPLACE_LISTING",
+    "timestamp": "2024-08-20T15:30:00.000Z",
+    "actor": "dist-volt-001",
+    "location": "B-LOOP Marketplace",
+    "description": "Listed refurbished battery at ₹1,25,000"
+  },
+  {
+    "batteryId": "batch-2024-q1-005",
+    "stage": "OEM_REGISTRATION",
+    "timestamp": "2024-01-21T15:30:00.000Z",
+    "actor": "oem-tata-001",
+    "location": "Tata Power EV Factory",
+    "description": "Premium NMC battery for critical applications"
+  },
+  {
+    "batteryId": "batch-2024-q1-005",
+    "stage": "TO_COMPANY",
+    "timestamp": "2024-01-30T13:15:00.000Z",
+    "actor": "dist-reliance-001",
+    "location": "Reliance Energy Solutions, Mumbai",
+    "description": "Transferred to Reliance for distribution"
+  },
+  {
+    "batteryId": "batch-2024-q1-005",
+    "stage": "TO_CUSTOMER",
+    "timestamp": "2024-02-20T14:30:00.000Z",
+    "actor": "cust-tcs-001",
+    "location": "TCS Data Center, Bangalore",
+    "description": "Sold to TCS Electronic City for ₹2,85,000"
+  },
+  {
+    "batteryId": "batch-2024-q1-005",
+    "stage": "DISPOSAL",
+    "timestamp": "2024-12-01T09:15:00.000Z",
+    "actor": "rec-green-001",
+    "location": "GreenCycle Recycling Facility, Chennai",
+    "description": "Recycled: 85% Li, 92% Ni, 88% Mn, 91% Co recovered"
+  }
+]

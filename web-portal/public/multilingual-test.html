@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AyurChain - Multilingual & Voice Test</title>
+    <script src="/js/translations.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .language-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .language-switcher select {
+            background: white;
+            border: 2px solid #43e97b;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 16px;
+            color: #333;
+            cursor: pointer;
+        }
+        .voice-controls {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .voice-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .voice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .voice-btn.listening {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .form-field-voice {
+            position: relative;
+            margin: 20px 0;
+        }
+        .form-field-voice input {
+            width: 100%;
+            padding: 15px 50px 15px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        .form-field-voice input:focus {
+            outline: none;
+            border-color: #43e97b;
+        }
+        .form-field-voice .voice-icon {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #43e97b;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        .form-field-voice .voice-icon:hover {
+            background: #38d9a9;
+        }
+        .form-field-voice .voice-icon.listening {
+            background: #ff6b6b;
+            animation: pulse 1s infinite;
+        }
+        .status {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #43e97b;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #43e97b;
+            margin: 20px 0 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Language Switcher -->
+    <div class="language-switcher">
+        <select id="languageSelect" onchange="changeLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="mr">मराठी</option>
+            <option value="pa">ਪੰਜਾਬੀ</option>
+            <option value="ta">தமிழ்</option>
+            <option value="te">తెలుగు</option>
+            <option value="bn">বাংলা</option>
+            <option value="gu">ગુજરાતી</option>
+        </select>
+    </div>
+
+    <div class="container">
+        <h1 data-translate="title">🌿 AyurChain Collector</h1>
+        
+        <div class="status">
+            <h2>Status Check</h2>
+            <p><strong>Language Manager:</strong> <span id="langStatus">Loading...</span></p>
+            <p><strong>Voice Manager:</strong> <span id="voiceStatus">Loading...</span></p>
+            <p><strong>Current Language:</strong> <span id="currentLang">-</span></p>
+        </div>
+
+        <h2>Voice Controls</h2>
+        <div class="voice-controls">
+            <button class="voice-btn" id="voiceBtn" onclick="toggleVoiceInput()">
+                🎤 Voice Input
+            </button>
+            <button class="voice-btn" onclick="clearForm()">
+                🗑️ Clear Form
+            </button>
+            <button class="voice-btn" onclick="testVoiceCommand()">
+                🗣️ Test Voice Command
+            </button>
+        </div>
+
+        <h2>Voice Input Fields</h2>
+        <div class="form-field-voice">
+            <input type="text" id="testField1" placeholder="Test field 1 - Click mic to use voice input">
+            <button type="button" class="voice-icon" onclick="startVoiceInput('testField1')" title="Voice Input">🎤</button>
+        </div>
+
+        <div class="form-field-voice">
+            <input type="text" id="testField2" placeholder="Test field 2 - Click mic to use voice input">
+            <button type="button" class="voice-icon" onclick="startVoiceInput('testField2')" title="Voice Input">🎤</button>
+        </div>
+
+        <h2>Language Test</h2>
+        <p data-translate="subtitle">Record Collection Events On-Chain</p>
+        <p data-translate="collectorId">Collector ID: Test User</p>
+        <p data-translate="species">Species: Ashwagandha</p>
+        <p data-translate="quantity">Quantity: 25 kg</p>
+    </div>
+
+    <script>
+        // Test functions
+        function changeLanguage(langCode) {
+            console.log('Changing language to:', langCode);
+            if (window.languageManager) {
+                window.languageManager.setLanguage(langCode);
+                localStorage.setItem('ayurchain_language', langCode);
+                updateStatus();
+            } else {
+                console.error('Language manager not available');
+            }
+        }
+
+        function startVoiceInput(fieldId) {
+            console.log('Starting voice input for field:', fieldId);
+            if (window.voiceManager) {
+                const field = document.getElementById(fieldId);
+                window.voiceManager.startListening(field);
+            } else {
+                console.error('Voice manager not available');
+                alert('Voice manager not available');
+            }
+        }
+
+        function toggleVoiceInput() {
+            console.log('Toggling voice input');
+            if (window.voiceManager) {
+                if (window.voiceManager.isListening) {
+                    window.voiceManager.stopListening();
+                } else {
+                    window.voiceManager.startListening();
+                }
+            } else {
+                console.error('Voice manager not available');
+                alert('Voice manager not available');
+            }
+        }
+
+        function clearForm() {
+            console.log('Clearing form');
+            document.querySelectorAll('input').forEach(field => {
+                field.value = '';
+            });
+            if (window.voiceManager) {
+                window.voiceManager.showVoiceFeedback('Form cleared');
+            }
+        }
+
+        function testVoiceCommand() {
+            console.log('Testing voice command');
+            if (window.voiceManager) {
+                window.voiceManager.showVoiceFeedback('Voice command test successful!');
+            } else {
+                alert('Voice manager not available');
+            }
+        }
+
+        function updateStatus() {
+            const langStatus = document.getElementById('langStatus');
+            const voiceStatus = document.getElementById('voiceStatus');
+            const currentLang = document.getElementById('currentLang');
+
+            if (window.languageManager) {
+                langStatus.textContent = '✅ Available';
+                currentLang.textContent = window.languageManager.currentLanguage;
+            } else {
+                langStatus.textContent = '❌ Not Available';
+            }
+
+            if (window.voiceManager) {
+                voiceStatus.textContent = '✅ Available';
+            } else {
+                voiceStatus.textContent = '❌ Not Available';
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page loaded, checking managers...');
+            
+            // Wait a bit for scripts to load
+            setTimeout(() => {
+                updateStatus();
+                
+                // Set saved language or detect browser language
+                const savedLang = localStorage.getItem('ayurchain_language');
+                const languageSelect = document.getElementById('languageSelect');
+                
+                if (savedLang && window.languageManager) {
+                    languageSelect.value = savedLang;
+                    window.languageManager.setLanguage(savedLang);
+                } else if (window.languageManager) {
+                    languageSelect.value = window.languageManager.currentLanguage;
+                }
+
+                // Update UI with translations
+                if (window.languageManager) {
+                    window.languageManager.updateUI();
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

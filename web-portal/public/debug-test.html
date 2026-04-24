@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .language-switcher {
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+        }
+        .language-switcher select {
+            padding: 5px 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+        .test-content {
+            margin: 20px 0;
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .debug-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 12px;
+            border: 1px solid #dee2e6;
+        }
+        .test-buttons {
+            margin: 20px 0;
+        }
+        .test-buttons button {
+            margin: 5px;
+            padding: 10px 15px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .test-buttons button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 id="testTitle">🌿 Language Debug Test</h1>
+        
+        <div class="language-switcher">
+            <label>Select Language:</label>
+            <select id="languageSelect" onchange="changeLanguage(this.value)">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी</option>
+                <option value="mr">मराठी</option>
+                <option value="pa">ਪੰਜਾਬੀ</option>
+            </select>
+        </div>
+
+        <div class="test-content">
+            <div class="form-group">
+                <label id="testLabel1">Collector ID</label>
+                <input type="text" placeholder="Enter collector ID">
+            </div>
+            
+            <div class="form-group">
+                <label id="testLabel2">Species</label>
+                <input type="text" placeholder="Enter species">
+            </div>
+            
+            <div class="form-group">
+                <label id="testLabel3">Quantity</label>
+                <input type="number" placeholder="Enter quantity">
+            </div>
+        </div>
+
+        <div class="test-buttons">
+            <button onclick="testLanguageChange('en')">Test English</button>
+            <button onclick="testLanguageChange('hi')">Test Hindi</button>
+            <button onclick="testLanguageChange('mr')">Test Marathi</button>
+            <button onclick="testLanguageChange('pa')">Test Punjabi</button>
+        </div>
+
+        <div class="debug-info">
+            <h3>Debug Information:</h3>
+            <p><strong>Scripts Loaded:</strong> <span id="scriptStatus">Checking...</span></p>
+            <p><strong>Language Manager:</strong> <span id="langManagerStatus">Loading...</span></p>
+            <p><strong>Current Language:</strong> <span id="currentLang">-</span></p>
+            <p><strong>Available Languages:</strong> <span id="availableLangs">-</span></p>
+            <p><strong>Translation Test:</strong> <span id="translationTest">-</span></p>
+            <p><strong>Console Logs:</strong> <span id="consoleLogs">-</span></p>
+        </div>
+    </div>
+
+    <!-- Load translations.js -->
+    <script src="/js/translations.js"></script>
+    
+    <script>
+        // Simple translations for testing
+        const testTranslations = {
+            en: {
+                title: "AyurChain Language Test",
+                collectorId: "Collector ID",
+                species: "Species",
+                quantity: "Quantity"
+            },
+            hi: {
+                title: "आयुर्चैन भाषा परीक्षण",
+                collectorId: "संग्राहक आईडी",
+                species: "प्रजाति",
+                quantity: "मात्रा"
+            },
+            mr: {
+                title: "आयुर्चैन भाषा चाचणी",
+                collectorId: "संग्राहक आयडी",
+                species: "प्रजाती",
+                quantity: "प्रमाण"
+            },
+            pa: {
+                title: "ਆਯੁਰਚੈਨ ਭਾਸ਼ਾ ਟੈਸਟ",
+                collectorId: "ਕਲੈਕਟਰ ਆਈਡੀ",
+                species: "ਪ੍ਰਜਾਤੀ",
+                quantity: "ਮਾਤਰਾ"
+            }
+        };
+
+        let currentLanguage = 'en';
+
+        function changeLanguage(langCode) {
+            console.log('changeLanguage called with:', langCode);
+            
+            if (window.languageManager) {
+                console.log('Using window.languageManager');
+                window.languageManager.setLanguage(langCode);
+                localStorage.setItem('ayurchain_language', langCode);
+            } else {
+                console.log('Using fallback translation system');
+                currentLanguage = langCode;
+                updateUITest();
+            }
+            
+            updateDebugInfo();
+        }
+
+        function testLanguageChange(langCode) {
+            console.log('Testing language change to:', langCode);
+            changeLanguage(langCode);
+        }
+
+        function updateUITest() {
+            const translations = testTranslations[currentLanguage];
+            
+            document.getElementById('testTitle').textContent = translations.title;
+            document.getElementById('testLabel1').textContent = translations.collectorId;
+            document.getElementById('testLabel2').textContent = translations.species;
+            document.getElementById('testLabel3').textContent = translations.quantity;
+            
+            console.log('UI updated with language:', currentLanguage);
+        }
+
+        function updateDebugInfo() {
+            const scriptStatus = document.getElementById('scriptStatus');
+            const langManagerStatus = document.getElementById('langManagerStatus');
+            const currentLang = document.getElementById('currentLang');
+            const availableLangs = document.getElementById('availableLangs');
+            const translationTest = document.getElementById('translationTest');
+
+            // Check if scripts loaded
+            if (typeof translations !== 'undefined') {
+                scriptStatus.textContent = '✅ Translations loaded';
+            } else {
+                scriptStatus.textContent = '❌ Translations not loaded';
+            }
+
+            if (window.languageManager) {
+                langManagerStatus.textContent = '✅ Available';
+                currentLang.textContent = window.languageManager.currentLanguage;
+                availableLangs.textContent = window.languageManager.availableLanguages.join(', ');
+                
+                // Test translation
+                const testTranslation = window.languageManager.getTranslation('title');
+                translationTest.textContent = testTranslation;
+            } else {
+                langManagerStatus.textContent = '❌ Not Available';
+                currentLang.textContent = currentLanguage;
+                availableLangs.textContent = 'Fallback mode';
+                
+                const testTranslation = testTranslations[currentLanguage].title;
+                translationTest.textContent = testTranslation;
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page loaded, initializing...');
+            
+            setTimeout(() => {
+                console.log('Checking managers...');
+                console.log('window.languageManager:', window.languageManager);
+                console.log('window.voiceManager:', window.voiceManager);
+                console.log('typeof translations:', typeof translations);
+                
+                // Set saved language
+                const savedLang = localStorage.getItem('ayurchain_language');
+                const languageSelect = document.getElementById('languageSelect');
+                
+                if (savedLang) {
+                    console.log('Setting saved language:', savedLang);
+                    languageSelect.value = savedLang;
+                    changeLanguage(savedLang);
+                } else {
+                    console.log('Using default language: en');
+                    changeLanguage('en');
+                }
+
+                updateDebugInfo();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
+
+
+
+

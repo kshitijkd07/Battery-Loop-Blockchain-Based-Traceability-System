@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AyurChain - Working Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        .status-online { background-color: #28a745; }
+        .status-offline { background-color: #dc3545; }
+        .data-card {
+            min-height: 200px;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-leaf me-2"></i>AyurChain
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/forms">Add Data</a>
+                <a class="nav-link" href="/dashboard">Full Dashboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="text-center">AyurChain Working Dashboard</h1>
+                <p class="text-center text-muted">Botanical Traceability System - Data Management</p>
+            </div>
+        </div>
+
+        <!-- Status Section -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-server me-2"></i>System Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="systemStatus">
+                            <div class="loading">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-2">Checking system status...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-bar me-2"></i>Data Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="dataSummary">
+                            <div class="loading">
+                                <div class="spinner-border text-success" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-2">Loading data summary...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-tools me-2"></i>Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 mb-2">
+                                <button class="btn btn-primary w-100" onclick="loadCollections()">
+                                    <i class="fas fa-seedling me-2"></i>Load Collections
+                                </button>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <button class="btn btn-success w-100" onclick="loadAllData()">
+                                    <i class="fas fa-database me-2"></i>Load All Data
+                                </button>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <button class="btn btn-info w-100" onclick="testAPI()">
+                                    <i class="fas fa-bug me-2"></i>Test API
+                                </button>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <button class="btn btn-warning w-100" onclick="clearData()">
+                                    <i class="fas fa-trash me-2"></i>Clear Display
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Display -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card data-card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-table me-2"></i>Data Display</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="dataDisplay">
+                            <div class="text-center text-muted">
+                                <i class="fas fa-info-circle fa-2x mb-3"></i>
+                                <p>Click "Load Collections" or "Load All Data" to see your data here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        let currentData = {
+            collections: [],
+            processing: [],
+            quality: [],
+            provenance: []
+        };
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Dashboard initialized');
+            checkSystemStatus();
+            loadDataSummary();
+        });
+
+        async function checkSystemStatus() {
+            const statusDiv = document.getElementById('systemStatus');
+            try {
+                // Test API connection
+                const response = await fetch(`${API_BASE}/collections`);
+                const data = await response.json();
+                
+                statusDiv.innerHTML = `
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="status-indicator status-online"></span>
+                        <strong>API Server</strong>
+                        <span class="ms-auto badge bg-success">Online</span>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="status-indicator status-online"></span>
+                        <strong>Data Storage</strong>
+                        <span class="ms-auto badge bg-success">Working</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="status-indicator status-online"></span>
+                        <strong>Collections</strong>
+                        <span class="ms-auto badge bg-primary">${data.data ? data.data.length : 0}</span>
+                    </div>
+                `;
+            } catch (error) {
+                statusDiv.innerHTML = `
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="status-indicator status-offline"></span>
+                        <strong>API Server</strong>
+                        <span class="ms-auto badge bg-danger">Offline</span>
+                    </div>
+                    <div class="alert alert-danger mt-2">
+                        <small>Error: ${error.message}</small>
+                    </div>
+                `;
+            }
+        }
+
+        async function loadDataSummary() {
+            const summaryDiv = document.getElementById('dataSummary');
+            try {
+                const [collectionsRes, processingRes, qualityRes, provenanceRes] = await Promise.all([
+                    fetch(`${API_BASE}/collections`),
+                    fetch(`${API_BASE}/processing`),
+                    fetch(`${API_BASE}/quality`),
+                    fetch(`${API_BASE}/provenance`)
+                ]);
+
+                const collections = await collectionsRes.json();
+                const processing = await processingRes.json();
+                const quality = await qualityRes.json();
+                const provenance = await provenanceRes.json();
+
+                summaryDiv.innerHTML = `
+                    <div class="row text-center">
+                        <div class="col-3">
+                            <h3 class="text-primary">${collections.data ? collections.data.length : 0}</h3>
+                            <small>Collections</small>
+                        </div>
+                        <div class="col-3">
+                            <h3 class="text-success">${processing.data ? processing.data.length : 0}</h3>
+                            <small>Processing</small>
+                        </div>
+                        <div class="col-3">
+                            <h3 class="text-info">${quality.data ? quality.data.length : 0}</h3>
+                            <small>Quality Tests</small>
+                        </div>
+                        <div class="col-3">
+                            <h3 class="text-warning">${provenance.data ? provenance.data.length : 0}</h3>
+                            <small>Provenance</small>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                summaryDiv.innerHTML = `
+                    <div class="alert alert-danger">
+                        <small>Error loading summary: ${error.message}</small>
+                    </div>
+                `;
+            }
+        }
+
+        async function loadCollections() {
+            console.log('Loading collections...');
+            const dataDiv = document.getElementById('dataDisplay');
+            dataDiv.innerHTML = '<div class="loading"><div class="spinner-border text-primary" role="status"></div><p class="mt-2">Loading collections...</p></div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/collections`);
+                const result = await response.json();
+                
+                if (result.success && result.data) {
+                    currentData.collections = result.data;
+                    displayCollections(result.data);
+                } else {
+                    dataDiv.innerHTML = '<div class="alert alert-warning">No collections found</div>';
+                }
+            } catch (error) {
+                console.error('Error loading collections:', error);
+                dataDiv.innerHTML = `<div class="alert alert-danger">Error loading collections: ${error.message}</div>`;
+            }
+        }
+
+        async function loadAllData() {
+            console.log('Loading all data...');
+            const dataDiv = document.getElementById('dataDisplay');
+            dataDiv.innerHTML = '<div class="loading"><div class="spinner-border text-success" role="status"></div><p class="mt-2">Loading all data...</p></div>';
+
+            try {
+                const [collectionsRes, processingRes, qualityRes, provenanceRes] = await Promise.all([
+                    fetch(`${API_BASE}/collections`),
+                    fetch(`${API_BASE}/processing`),
+                    fetch(`${API_BASE}/quality`),
+                    fetch(`${API_BASE}/provenance`)
+                ]);
+
+                const collections = await collectionsRes.json();
+                const processing = await processingRes.json();
+                const quality = await qualityRes.json();
+                const provenance = await provenanceRes.json();
+
+                currentData = {
+                    collections: collections.data || [],
+                    processing: processing.data || [],
+                    quality: quality.data || [],
+                    provenance: provenance.data || []
+                };
+
+                displayAllData();
+            } catch (error) {
+                console.error('Error loading all data:', error);
+                dataDiv.innerHTML = `<div class="alert alert-danger">Error loading all data: ${error.message}</div>`;
+            }
+        }
+
+        async function testAPI() {
+            console.log('Testing API...');
+            const dataDiv = document.getElementById('dataDisplay');
+            dataDiv.innerHTML = '<div class="loading"><div class="spinner-border text-info" role="status"></div><p class="mt-2">Testing API connection...</p></div>';
+
+            try {
+                const startTime = Date.now();
+                const response = await fetch(`${API_BASE}/collections`);
+                const endTime = Date.now();
+                const result = await response.json();
+                
+                const responseTime = endTime - startTime;
+                
+                dataDiv.innerHTML = `
+                    <div class="alert alert-success">
+                        <h5><i class="fas fa-check-circle me-2"></i>API Test Successful!</h5>
+                        <ul class="mb-0">
+                            <li><strong>Status:</strong> ${response.status} ${response.statusText}</li>
+                            <li><strong>Response Time:</strong> ${responseTime}ms</li>
+                            <li><strong>Collections Found:</strong> ${result.data ? result.data.length : 0}</li>
+                            <li><strong>Success:</strong> ${result.success}</li>
+                        </ul>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('API test failed:', error);
+                dataDiv.innerHTML = `
+                    <div class="alert alert-danger">
+                        <h5><i class="fas fa-exclamation-triangle me-2"></i>API Test Failed!</h5>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function displayCollections(collections) {
+            const dataDiv = document.getElementById('dataDisplay');
+            
+            if (collections.length === 0) {
+                dataDiv.innerHTML = '<div class="alert alert-info">No collections found</div>';
+                return;
+            }
+
+            const html = `
+                <h5><i class="fas fa-seedling me-2"></i>Collections (${collections.length})</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Species</th>
+                                <th>Collector</th>
+                                <th>Quantity</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${collections.map(item => `
+                                <tr>
+                                    <td><code>${item.id || 'N/A'}</code></td>
+                                    <td><strong>${item.species || 'N/A'}</strong></td>
+                                    <td>${item.collectorId || 'N/A'}</td>
+                                    <td>${item.quantity || 0} ${item.unit || ''}</td>
+                                    <td>${item.latitude || 'N/A'}, ${item.longitude || 'N/A'}</td>
+                                    <td><span class="badge bg-success">${item.status || 'N/A'}</span></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            dataDiv.innerHTML = html;
+        }
+
+        function displayAllData() {
+            const dataDiv = document.getElementById('dataDisplay');
+            const totalItems = currentData.collections.length + currentData.processing.length + 
+                              currentData.quality.length + currentData.provenance.length;
+
+            if (totalItems === 0) {
+                dataDiv.innerHTML = '<div class="alert alert-info">No data found</div>';
+                return;
+            }
+
+            let html = `
+                <h5><i class="fas fa-database me-2"></i>All Data (${totalItems} items)</h5>
+                <div class="row">
+            `;
+
+            // Collections
+            if (currentData.collections.length > 0) {
+                html += `
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6><i class="fas fa-seedling me-2"></i>Collections (${currentData.collections.length})</h6>
+                            </div>
+                            <div class="card-body">
+                                ${currentData.collections.map(item => `
+                                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                                        <div>
+                                            <strong>${item.species || 'Unknown'}</strong>
+                                            <br><small class="text-muted">${item.collectorId || 'Unknown'} • ${item.quantity || 0} ${item.unit || ''}</small>
+                                        </div>
+                                        <span class="badge bg-success">${item.status || 'Unknown'}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Processing
+            if (currentData.processing.length > 0) {
+                html += `
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6><i class="fas fa-cogs me-2"></i>Processing (${currentData.processing.length})</h6>
+                            </div>
+                            <div class="card-body">
+                                ${currentData.processing.map(item => `
+                                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                                        <div>
+                                            <strong>${item.stepType || 'Unknown'}</strong>
+                                            <br><small class="text-muted">${item.description || 'No description'}</small>
+                                        </div>
+                                        <span class="badge bg-info">${item.status || 'Unknown'}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Quality Tests
+            if (currentData.quality.length > 0) {
+                html += `
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6><i class="fas fa-flask me-2"></i>Quality Tests (${currentData.quality.length})</h6>
+                            </div>
+                            <div class="card-body">
+                                ${currentData.quality.map(item => `
+                                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                                        <div>
+                                            <strong>${item.testType || 'Unknown'}</strong>
+                                            <br><small class="text-muted">${item.testMethod || 'No method'}</small>
+                                        </div>
+                                        <span class="badge bg-warning">${item.status || 'Unknown'}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Provenance
+            if (currentData.provenance.length > 0) {
+                html += `
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6><i class="fas fa-qrcode me-2"></i>Provenance (${currentData.provenance.length})</h6>
+                            </div>
+                            <div class="card-body">
+                                ${currentData.provenance.map(item => `
+                                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                                        <div>
+                                            <strong>${item.productName || 'Unknown'}</strong>
+                                            <br><small class="text-muted">${item.batchNumber || 'No batch'}</small>
+                                        </div>
+                                        <span class="badge bg-primary">${item.status || 'Unknown'}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += '</div>';
+            dataDiv.innerHTML = html;
+        }
+
+        function clearData() {
+            document.getElementById('dataDisplay').innerHTML = `
+                <div class="text-center text-muted">
+                    <i class="fas fa-info-circle fa-2x mb-3"></i>
+                    <p>Click "Load Collections" or "Load All Data" to see your data here</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+

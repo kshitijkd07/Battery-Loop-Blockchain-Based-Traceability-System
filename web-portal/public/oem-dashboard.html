@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B-LOOP - OEM Dashboard</title>
+    <script src="/config.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #065f46 0%, #064e3b 50%, #022c22 100%);
+            color: white;
+            padding: 30px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 30%, rgba(5, 150, 105, 0.1) 0%, transparent 50%);
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .nav {
+            background: white;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav a {
+            color: #667eea;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .nav a:hover {
+            background: #f0f0f0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .stat:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: #059669;
+            font-size: 1.2em;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 500;
+            margin: 5px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 15px rgba(5, 150, 105, 0.3);
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #047857, #065f46);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(5, 150, 105, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-content h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+        }
+
+        .battery-list {
+            margin-top: 20px;
+        }
+
+        .battery-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .battery-id {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .battery-details {
+            margin-top: 5px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .status-manufactured {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-active {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .qr-code {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .qr-placeholder {
+            width: 150px;
+            height: 150px;
+            background: #f0f0f0;
+            margin: 0 auto 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+        }
+
+        .battery-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #059669;
+        }
+
+        .battery-id {
+            font-weight: bold;
+            color: #059669;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+
+        .battery-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 8px;
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .battery-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-content h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div style="position: relative; z-index: 1; text-align: center;">
+            <h1 style="font-size: 2.5em; font-weight: 300; margin-bottom: 10px;">🏭 B-LOOP OEM Dashboard</h1>
+            <div class="subtitle" style="font-size: 1.2em; opacity: 0.9; font-weight: 400;">Battery Lifecycle & EPR Compliance Management</div>
+        </div>
+    </div>
+
+    <div class="nav">
+        <a href="/">Home</a>
+        <a href="#register">Register Battery</a>
+        <a href="#inventory">Battery Inventory</a>
+        <a href="#marketplace">Marketplace</a>
+        <a href="#compliance">EPR Compliance</a>
+        <a href="#analytics">Analytics</a>
+    </div>
+
+    <div class="container">
+        <div class="dashboard-grid">
+            <div class="card">
+                <h3>📊 OEM Statistics</h3>
+                <div class="stat">
+                    <span class="stat-label">Total Batteries Registered</span>
+                    <span class="stat-value" id="totalBatteries">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Active Batteries</span>
+                    <span class="stat-value" id="activeBatteries">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">EPR Compliance Rate</span>
+                    <span class="stat-value" id="complianceRate">0%</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Revenue from Second-Life</span>
+                    <span class="stat-value" id="revenue">₹0</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🔋 Battery Registration</h3>
+                <form id="batteryForm">
+                    <div class="form-group">
+                        <label for="batteryId">Battery ID</label>
+                        <input type="text" id="batteryId" placeholder="e.g., BATT-2025-001" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="model">Model</label>
+                        <input type="text" id="model" placeholder="e.g., PowerMax 100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="chemistry">Chemistry</label>
+                        <select id="chemistry" required>
+                            <option value="">Select Chemistry</option>
+                            <option value="LFP">LFP (Lithium Iron Phosphate)</option>
+                            <option value="NMC">NMC (Nickel Manganese Cobalt)</option>
+                            <option value="NCA">NCA (Nickel Cobalt Aluminum)</option>
+                            <option value="LCO">LCO (Lithium Cobalt Oxide)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="capacity">Capacity (kWh)</label>
+                        <input type="number" id="capacity" step="0.1" placeholder="e.g., 100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="voltage">Voltage (V)</label>
+                        <input type="number" id="voltage" step="0.1" placeholder="e.g., 400" required>
+                    </div>
+                    <button type="submit" class="btn">Register Battery</button>
+                    <button type="button" class="btn btn-secondary" onclick="testConnection()" style="margin-left: 10px;">🔍 Test Connection</button>
+                    <button type="button" class="btn btn-secondary" onclick="testBatteryRegistration()" style="margin-left: 10px;">🧪 Test Registration</button>
+                    <button type="button" class="btn btn-secondary" onclick="debugFormData()" style="margin-left: 10px;">🔧 Debug Form</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>📋 Recent Registrations</h3>
+                <div id="recentBatteries">
+                    <p style="color: #666; font-style: italic;">No recent registrations</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📈 EPR Compliance</h3>
+                <div class="stat">
+                    <span class="stat-label">Batteries Placed (2024)</span>
+                    <span class="stat-value" id="batteriesPlaced">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Collection Target</span>
+                    <span class="stat-value" id="collectionTarget">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Collected So Far</span>
+                    <span class="stat-value" id="collected">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Compliance Status</span>
+                    <span class="stat-value" id="complianceStatus">Pending</span>
+                </div>
+                <button class="btn">Generate EPR Report</button>
+            </div>
+        </div>
+
+        <div class="card battery-list">
+            <h3>🔋 Battery Inventory</h3>
+            <div id="batteryInventory">
+                <p style="color: #666; font-style: italic;">Loading battery inventory...</p>
+            </div>
+        </div>
+
+        <div class="card" id="marketplace">
+            <h3>🏪 Marketplace Listings</h3>
+            <div style="margin-bottom: 20px;">
+                <button class="btn" onclick="showCreateListingModal()">+ Create Listing</button>
+                <button class="btn btn-secondary" onclick="loadMarketplaceListings()">🔄 Refresh Listings</button>
+            </div>
+            <div id="marketplaceListings">
+                <p style="color: #666; font-style: italic;">Loading marketplace listings...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load dashboard data
+        async function loadDashboard() {
+            try {
+                // Load OEM stats
+                const response = await fetch(window.BLOOP_CONFIG.API_BASE + '/api/dashboard/stats');
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('totalBatteries').textContent = data.data.batteries?.total_batteries || 0;
+                    document.getElementById('activeBatteries').textContent = data.data.batteries?.in_use || 0;
+                    document.getElementById('complianceRate').textContent = data.data.compliance?.avg_collection_rate ?
+                        Math.round(data.data.compliance.avg_collection_rate) + '%' : '0%';
+                }
+
+                // Load battery inventory for this OEM
+                await loadBatteryInventory();
+
+                // Load marketplace listings
+                await loadMarketplaceListings();
+            } catch (error) {
+                console.error('Failed to load dashboard data:', error);
+            }
+        }
+
+        // Load battery inventory
+        async function loadBatteryInventory() {
+            try {
+                const response = await fetch(window.BLOOP_CONFIG.API_BASE + '/api/batteries?oem=62acc8c4-7e51-42f9-9c96-c7073a622ec0&limit=20');
+                const data = await response.json();
+
+                const inventoryDiv = document.getElementById('batteryInventory');
+
+                if (data.success && data.data && data.data.length > 0) {
+                    const batteryList = data.data.map(battery => `
+                        <div class="battery-item">
+                            <div class="battery-id">🔋 ${battery.batteryId}</div>
+                            <div class="battery-details">
+                                <div><strong>Model:</strong> ${battery.model}</div>
+                                <div><strong>Chemistry:</strong> ${battery.chemistry}</div>
+                                <div><strong>Capacity:</strong> ${battery.capacityKwh} kWh</div>
+                                <div><strong>Status:</strong> ${battery.currentStatus}</div>
+                                <div><strong>Registered:</strong> ${new Date(battery.createdAt).toLocaleDateString()}</div>
+                            </div>
+                            <div class="battery-actions" style="margin-top: 10px;">
+                                <button class="btn btn-secondary" onclick="downloadQR('${battery.id}', '${battery.batteryId}')">📱 Download QR</button>
+                                <button class="btn" onclick="viewPassport('${battery.id}')">👁️ View Passport</button>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    inventoryDiv.innerHTML = batteryList;
+                } else {
+                    inventoryDiv.innerHTML = '<p style="color: #666; font-style: italic;">No batteries registered yet</p>';
+                }
+            } catch (error) {
+                console.error('Failed to load battery inventory:', error);
+                document.getElementById('batteryInventory').innerHTML = '<p style="color: #dc3545;">Failed to load battery inventory</p>';
+            }
+        }
+
+        // Download QR code
+        async function downloadQR(batteryId, batteryName) {
+            try {
+                // Generate QR code
+                const qrResponse = await fetch(window.BLOOP_CONFIG.API_BASE + `/api/qr/generate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ batteryId })
+                });
+
+                const qrData = await qrResponse.json();
+
+                if (qrData.success) {
+                    // Create download link for QR code image
+                    const link = document.createElement('a');
+                    link.href = qrData.data.qrCodeDataURL;
+                    link.download = `battery-${batteryName}-qr.png`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+
+                    alert(`QR Code downloaded for ${batteryName}! You can now print and attach it to the battery.`);
+                } else {
+                    alert('Failed to generate QR code: ' + qrData.message);
+                }
+            } catch (error) {
+                console.error('Failed to download QR:', error);
+                alert('Failed to download QR code. Please try again.');
+            }
+        }
+
+        // View battery passport
+        function viewPassport(batteryId) {
+            window.open(`http://localhost:3001/qr-scan.html?battery=${batteryId}`, '_blank');
+        }
+
+        // Handle battery registration
+        document.getElementById('batteryForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            console.log('🚀 FORM SUBMISSION STARTED');
+
+            // Get raw form values
+            const rawBatteryId = document.getElementById('batteryId').value;
+            const rawModel = document.getElementById('model').value;
+            const rawChemistry = document.getElementById('chemistry').value;
+            const rawCapacity = document.getElementById('capacity').value;
+            const rawVoltage = document.getElementById('voltage').value;
+
+            console.log('📝 Raw form values:', {
+                batteryId: rawBatteryId,
+                model: rawModel,
+                chemistry: rawChemistry,
+                capacity: rawCapacity,
+                voltage: rawVoltage
+            });
+
+            // Validate form fields first
+            const batteryId = rawBatteryId.trim();
+            const model = rawModel.trim();
+            const chemistry = rawChemistry;
+            const capacity = rawCapacity.trim();
+            const voltage = rawVoltage.trim();
+
+            console.log('🔍 Trimmed values:', {
+                batteryId: batteryId,
+                model: model,
+                chemistry: chemistry,
+                capacity: capacity,
+                voltage: voltage
+            });
+
+            if (!batteryId || !model || !chemistry || !capacity || !voltage) {
+                console.error('❌ Validation failed - missing fields');
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            const batteryData = {
+                batteryId: batteryId,
+                oemId: '62acc8c4-7e51-42f9-9c96-c7073a622ec0', // Demo OEM UUID
+                model: model,
+                chemistry: chemistry,
+                capacityKwh: parseFloat(capacity),
+                voltageV: parseFloat(voltage),
+                manufacturingDate: new Date().toISOString()
+            };
+
+            console.log('📦 Final battery data:', batteryData);
+            console.log('🌐 API Base URL:', window.BLOOP_CONFIG.API_BASE);
+
+            try {
+                const apiUrl = window.BLOOP_CONFIG.API_BASE + '/api/batteries/register';
+                console.log('🌐 Making request to:', apiUrl);
+
+                const requestBody = JSON.stringify(batteryData);
+                console.log('📤 Request body:', requestBody);
+
+                const fetchOptions = {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: requestBody
+                };
+
+                console.log('🔧 Fetch options:', fetchOptions);
+
+                const response = await fetch(apiUrl, fetchOptions);
+
+                console.log('📥 Response status:', response.status);
+                console.log('📥 Response headers:', Object.fromEntries(response.headers.entries()));
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('❌ HTTP Error:', response.status, errorText);
+                    alert(`HTTP Error ${response.status}: ${errorText}`);
+                    return;
+                }
+
+                const result = await response.json();
+                console.log('✅ Response data:', result);
+
+                if (result.success) {
+                    // Show QR code download modal
+                    showQRModal(result.data.battery, result.data.qrCode);
+
+                    // Add to recent registrations
+                    addToRecentRegistrations(result.data.battery);
+
+                    // Reset form
+                    document.getElementById('batteryForm').reset();
+
+                    // Refresh inventory
+                    loadBatteryInventory();
+                } else {
+                    alert('Error: ' + (result.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                alert(`Failed to register battery. Error: ${error.message}\n\nPlease check the browser console for details.`);
+            }
+        });
+
+        // Show QR code modal after registration
+        function showQRModal(battery, qrUrl) {
+            // Create modal HTML
+            const modalHTML = `
+                <div id="qrModal" style="
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0,0,0,0.5);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 1000;
+                ">
+                    <div style="
+                        background: white;
+                        padding: 30px;
+                        border-radius: 15px;
+                        max-width: 500px;
+                        width: 90%;
+                        text-align: center;
+                        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                    ">
+                        <h3 style="color: #059669; margin-bottom: 20px;">🎉 Battery Registered Successfully!</h3>
+                        <div style="margin-bottom: 20px;">
+                            <strong>Battery ID:</strong> ${battery.batteryId}<br>
+                            <strong>Model:</strong> ${battery.model}<br>
+                            <strong>Status:</strong> ${battery.currentStatus}
+                        </div>
+                        <div style="margin: 20px 0;">
+                            <img id="qrImage" src="" alt="QR Code" style="max-width: 200px; border: 2px solid #ddd; border-radius: 10px;">
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <strong>Download QR Code:</strong><br>
+                            <small style="color: #666;">Print and attach this QR code to the battery for scanning</small>
+                        </div>
+                        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                            <button class="btn" onclick="downloadQRCode('${battery.id}', '${battery.batteryId}')">📥 Download QR</button>
+                            <button class="btn btn-secondary" onclick="viewBatteryPassport('${battery.id}')">👁️ View Passport</button>
+                            <button class="btn btn-secondary" onclick="closeQRModal()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+            // Load QR code image
+            loadQRImage(battery.id);
+        }
+
+        // Load QR code image
+        async function loadQRImage(batteryId) {
+            try {
+                const response = await fetch(window.BLOOP_CONFIG.API_BASE + `/api/qr/generate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ batteryId })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('qrImage').src = data.data.qrCodeDataURL;
+                }
+            } catch (error) {
+                console.error('Failed to load QR image:', error);
+            }
+        }
+
+        // Download QR code
+        function downloadQRCode(batteryId, batteryName) {
+            const img = document.getElementById('qrImage');
+            if (img.src) {
+                const link = document.createElement('a');
+                link.href = img.src;
+                link.download = `battery-${batteryName}-qr.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        // View battery passport
+        function viewBatteryPassport(batteryId) {
+            window.open(`http://localhost:3001/qr-scan.html?battery=${batteryId}`, '_blank');
+            closeQRModal();
+        }
+
+        // Close QR modal
+        function closeQRModal() {
+            const modal = document.getElementById('qrModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // Add to recent registrations
+        // Test battery registration with known good data
+        async function testBatteryRegistration() {
+            console.log('🧪 Testing battery registration with known good data...');
+
+            const testData = {
+                batteryId: 'BATT-TEST-' + Date.now(),
+                oemId: '62acc8c4-7e51-42f9-9c96-c7073a622ec0',
+                model: 'Test Model',
+                chemistry: 'LFP',
+                capacityKwh: 100,
+                voltageV: 400,
+                manufacturingDate: new Date().toISOString()
+            };
+
+            console.log('Test data:', testData);
+
+            try {
+                // First test the debug endpoint to see what browser sends
+                console.log('Testing debug endpoint first...');
+                const debugUrl = window.BLOOP_CONFIG.API_BASE + '/api/debug';
+                const debugResponse = await fetch(debugUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testData)
+                });
+
+                console.log('Debug response status:', debugResponse.status);
+                const debugResult = await debugResponse.json();
+                console.log('Debug response:', debugResult);
+
+                // Now test the actual registration
+                const apiUrl = window.BLOOP_CONFIG.API_BASE + '/api/batteries/register';
+                console.log('Making test request to:', apiUrl);
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testData)
+                });
+
+                console.log('Test response status:', response.status);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Test HTTP Error:', response.status, errorText);
+                    alert(`❌ Test Failed - HTTP ${response.status}: ${errorText}`);
+                    return;
+                }
+
+                const result = await response.json();
+                console.log('Test response data:', result);
+
+                if (result.success) {
+                    alert(`✅ Test Successful! Battery registered: ${result.data.battery.batteryId}`);
+                } else {
+                    alert(`❌ Test Failed: ${result.message || 'Unknown error'}`);
+                }
+            } catch (error) {
+                console.error('Test error:', error);
+                alert(`❌ Test Failed: ${error.message}`);
+            }
+        }
+
+        // Debug form data - shows exactly what the form sends
+        async function debugFormData() {
+            console.log('🔍 Debugging form data...');
+
+            // Get raw form values
+            const batteryId = document.getElementById('batteryId').value;
+            const model = document.getElementById('model').value;
+            const chemistry = document.getElementById('chemistry').value;
+            const capacity = document.getElementById('capacity').value;
+            const voltage = document.getElementById('voltage').value;
+
+            const formData = {
+                batteryId: batteryId,
+                oemId: '62acc8c4-7e51-42f9-9c96-c7073a622ec0',
+                model: model,
+                chemistry: chemistry,
+                capacityKwh: parseFloat(capacity),
+                voltageV: parseFloat(voltage),
+                manufacturingDate: new Date().toISOString()
+            };
+
+            console.log('📝 Form data to send:', formData);
+
+            try {
+                const debugUrl = window.BLOOP_CONFIG.API_BASE + '/api/debug';
+                console.log('Sending to debug endpoint:', debugUrl);
+
+                const response = await fetch(debugUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+                console.log('Debug response:', result);
+
+                alert(`🔍 Debug Complete! Check browser console for detailed form data analysis.`);
+
+            } catch (error) {
+                console.error('Debug error:', error);
+                alert(`❌ Debug Failed: ${error.message}`);
+            }
+        }
+
+        // Test API connection
+        async function testConnection() {
+            console.log('Testing API connection...');
+            console.log('API Base URL:', window.BLOOP_CONFIG.API_BASE);
+
+            try {
+                // Test health endpoint
+                const healthResponse = await fetch(window.BLOOP_CONFIG.API_BASE + '/health');
+                const healthData = await healthResponse.json();
+                console.log('Health check result:', healthData);
+
+                // Test battery list endpoint
+                const batteryResponse = await fetch(window.BLOOP_CONFIG.API_BASE + '/api/batteries');
+                const batteryData = await batteryResponse.json();
+                console.log('Battery list result:', batteryData);
+
+                alert(`✅ API Connection Test Successful!\n\nHealth: ${healthData.status}\nBatteries: ${batteryData.data ? batteryData.data.length : 'N/A'} found\n\nCheck browser console for details.`);
+            } catch (error) {
+                console.error('Connection test failed:', error);
+                alert(`❌ API Connection Test Failed!\n\nError: ${error.message}\n\nCheck browser console for details.`);
+            }
+        }
+
+        function addToRecentRegistrations(battery) {
+            const recentDiv = document.getElementById('recentBatteries');
+            const registrationHTML = `
+                <div class="battery-item" style="border-left-color: #28a745;">
+                    <div class="battery-id">✅ ${battery.batteryId}</div>
+                    <div class="battery-details">
+                        <div><strong>Model:</strong> ${battery.model}</div>
+                        <div><strong>Capacity:</strong> ${battery.capacityKwh} kWh</div>
+                        <div><strong>Status:</strong> ${battery.currentStatus}</div>
+                        <div><strong>Time:</strong> ${new Date().toLocaleTimeString()}</div>
+                    </div>
+                </div>
+            `;
+
+            // Add to top of recent registrations
+            recentDiv.insertAdjacentHTML('afterbegin', registrationHTML);
+
+            // Remove "No recent registrations" message if it exists
+            const noDataMsg = recentDiv.querySelector('p[style*="italic"]');
+            if (noDataMsg) {
+                noDataMsg.remove();
+            }
+        }
+
+        // Marketplace Functions
+        async function loadMarketplaceListings() {
+            try {
+                const response = await fetch(window.BLOOP_CONFIG.API_BASE + '/api/marketplace/listings');
+                const data = await response.json();
+
+                const listingsDiv = document.getElementById('marketplaceListings');
+
+                if (data.success && data.data && data.data.length > 0) {
+                    const listingList = data.data.map(listing => `
+                        <div class="battery-item">
+                            <div class="battery-id">🏪 ${listing.listingId}</div>
+                            <div class="battery-details">
+                                <div><strong>Battery:</strong> ${listing.battery?.batteryId || 'N/A'}</div>
+                                <div><strong>Type:</strong> ${listing.listingType}</div>
+                                <div><strong>Price:</strong> ${listing.price ? '₹' + listing.price : 'Not Set'}</div>
+                                <div><strong>Status:</strong> ${listing.currentStatus}</div>
+                                <div><strong>Listed:</strong> ${new Date(listing.createdAt).toLocaleDateString()}</div>
+                            </div>
+                            <div class="battery-actions" style="margin-top: 10px;">
+                                <button class="btn btn-secondary" onclick="viewListing('${listing.id}')">👁️ View</button>
+                            </div>
+                        </div>
+                    `).join('');
+                    listingsDiv.innerHTML = listingList;
+                } else {
+                    listingsDiv.innerHTML = '<p style="color: #666; font-style: italic;">No marketplace listings found. Create your first listing!</p>';
+                }
+            } catch (error) {
+                console.error('Failed to load marketplace listings:', error);
+                document.getElementById('marketplaceListings').innerHTML = '<p style="color: #dc3545;">Failed to load marketplace listings</p>';
+            }
+        }
+
+        function showCreateListingModal() {
+            // Create modal for creating marketplace listing
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h3>Create Marketplace Listing</h3>
+                    <form id="listingForm">
+                        <div class="form-group">
+                            <label for="listingBatteryId">Select Battery</label>
+                            <select id="listingBatteryId" required>
+                                <option value="">Loading batteries...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="listingType">Listing Type</label>
+                            <select id="listingType" required>
+                                <option value="END_OF_LIFE">End of Life (Recycling)</option>
+                                <option value="SECOND_LIFE_ENERGY">Second Life Energy Storage</option>
+                                <option value="REFURBISHED">Refurbished Battery</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="listingPrice">Price (₹)</label>
+                            <input type="number" id="listingPrice" placeholder="e.g., 15000" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="useCase">Use Case (Optional)</label>
+                            <input type="text" id="useCase" placeholder="e.g., Solar Storage, Telecom Backup">
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button type="submit" class="btn">Create Listing</button>
+                            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+            modal.style.display = 'block';
+
+            // Load available batteries
+            loadBatteriesForListing();
+
+            // Handle form submission
+            document.getElementById('listingForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await createMarketplaceListing();
+            });
+        }
+
+        async function loadBatteriesForListing() {
+            try {
+                const response = await fetch(window.BLOOP_CONFIG.API_BASE + '/api/batteries?oem=62acc8c4-7e51-42f9-9c96-c7073a622ec0&limit=50');
+                const data = await response.json();
+
+                const select = document.getElementById('listingBatteryId');
+                if (data.success && data.data) {
+                    select.innerHTML = '<option value="">Select a battery to list</option>' +
+                        data.data.map(battery => `<option value="${battery.id}">${battery.batteryId} - ${battery.model} (${battery.capacityKwh} kWh)</option>`).join('');
+                } else {
+                    select.innerHTML = '<option value="">No batteries available</option>';
+                }
+            } catch (error) {
+                console.error('Failed to load batteries:', error);
+                document.getElementById('listingBatteryId').innerHTML = '<option value="">Error loading batteries</option>';
+            }
+        }
+
+        async function createMarketplaceListing() {
+            const batteryId = document.getElementById('listingBatteryId').value;
+            const listingType = document.getElementById('listingType').value;
+            const price = document.getElementById('listingPrice').value;
+            const useCase = document.getElementById('useCase').value;
+
+            if (!batteryId || !listingType) {
+                alert('Please select a battery and listing type');
+                return;
+            }
+
+            try {
+                const response = await fetch(window.BLOOP_CONFIG.API_BASE + '/api/marketplace/list', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        batteryId: batteryId,
+                        listingType: listingType,
+                        price: price ? parseFloat(price) : null,
+                        listedBy: 'OEM',
+                        useCase: useCase || null
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('✅ Marketplace listing created successfully!');
+                    closeModal();
+                    loadMarketplaceListings();
+                } else {
+                    alert('❌ Failed to create listing: ' + (result.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Listing creation error:', error);
+                alert('❌ Failed to create marketplace listing. Please try again.');
+            }
+        }
+
+        function viewListing(listingId) {
+            alert('View listing functionality - Listing ID: ' + listingId);
+            // TODO: Implement detailed listing view
+        }
+
+        function closeModal() {
+            const modal = document.querySelector('.modal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // Load data on page load
+        window.addEventListener('DOMContentLoaded', loadDashboard);
+    </script>
+</body>
+</html>

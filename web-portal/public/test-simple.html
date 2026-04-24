@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AyurChain - Simple Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .btn { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .btn:hover { background: #0056b3; }
+        .result { margin: 20px 0; padding: 15px; border: 1px solid #ddd; background: #f9f9f9; }
+        .error { border-color: #dc3545; background: #f8d7da; }
+        .success { border-color: #28a745; background: #d4edda; }
+    </style>
+</head>
+<body>
+    <h1>AyurChain - Simple API Test</h1>
+    
+    <div>
+        <button class="btn" onclick="testAPI()">Test API Connection</button>
+        <button class="btn" onclick="loadCollections()">Load Collections</button>
+        <button class="btn" onclick="clearResult()">Clear</button>
+    </div>
+    
+    <div id="result" class="result" style="display: none;">
+        <h3>Result:</h3>
+        <div id="resultContent"></div>
+    </div>
+
+    <script>
+        function showResult(content, isError = false) {
+            const resultDiv = document.getElementById('result');
+            const contentDiv = document.getElementById('resultContent');
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result ' + (isError ? 'error' : 'success');
+            contentDiv.innerHTML = content;
+        }
+
+        function clearResult() {
+            document.getElementById('result').style.display = 'none';
+        }
+
+        async function testAPI() {
+            showResult('Testing API connection...');
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/collections');
+                const data = await response.json();
+                
+                showResult(`
+                    <strong>API Test Successful!</strong><br>
+                    Status: ${response.status}<br>
+                    Collections: ${data.data ? data.data.length : 0}<br>
+                    Success: ${data.success}<br>
+                    Time: ${new Date().toLocaleString()}
+                `);
+            } catch (error) {
+                showResult(`<strong>API Test Failed!</strong><br>Error: ${error.message}`, true);
+            }
+        }
+
+        async function loadCollections() {
+            showResult('Loading collections...');
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/collections');
+                const data = await response.json();
+                
+                if (data.success && data.data && data.data.length > 0) {
+                    let html = `<strong>Collections (${data.data.length}):</strong><br><br>`;
+                    data.data.forEach((item, index) => {
+                        html += `
+                            <div style="margin: 10px 0; padding: 10px; border: 1px solid #ccc; background: white;">
+                                <strong>${index + 1}. ${item.species || 'Unknown'}</strong><br>
+                                ID: ${item.id || 'N/A'}<br>
+                                Collector: ${item.collectorId || 'N/A'}<br>
+                                Quantity: ${item.quantity || 0} ${item.unit || ''}<br>
+                                Location: ${item.latitude || 'N/A'}, ${item.longitude || 'N/A'}<br>
+                                Status: ${item.status || 'N/A'}
+                            </div>
+                        `;
+                    });
+                    showResult(html);
+                } else {
+                    showResult('No collections found');
+                }
+            } catch (error) {
+                showResult(`<strong>Error loading collections:</strong><br>${error.message}`, true);
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+

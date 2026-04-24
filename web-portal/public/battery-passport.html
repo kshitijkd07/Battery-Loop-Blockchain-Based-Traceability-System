@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B-LOOP - Battery Digital Passport</title>
+    <script src="/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/instascan@1.0.0/dist/instascan.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #065f46 0%, #064e3b 50%, #022c22 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .passport-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            max-width: 1000px;
+        }
+
+        .passport-header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #059669;
+            padding-bottom: 20px;
+        }
+
+        .passport-title {
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .passport-subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .qr-section {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .qr-placeholder {
+            width: 200px;
+            height: 200px;
+            background: #e9ecef;
+            margin: 0 auto 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+        }
+
+        /* Batch Results Styles */
+        .batch-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .summary-item {
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .summary-item .label {
+            display: block;
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .summary-item .value {
+            display: block;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #059669;
+        }
+
+        .battery-list {
+            margin-top: 20px;
+        }
+
+        .battery-item {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .battery-item:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .battery-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .battery-id {
+            font-weight: bold;
+            color: #059669;
+        }
+
+        .battery-status {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-manufactured { background: #e3f2fd; color: #1976d2; }
+        .status-with_distributor { background: #fff3e0; color: #f57c00; }
+        .status-with_customer { background: #e8f5e8; color: #388e3c; }
+        .status-second_life { background: #f3e5f5; color: #7b1fa2; }
+        .status-recycling { background: #ffebee; color: #d32f2f; }
+
+        .battery-details {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        /* Enhanced Health Display */
+        .health-score {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .score-value {
+            display: block;
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .score-value.health-good { color: #28a745; }
+        .score-value.health-warning { color: #ffc107; }
+        .score-value.health-critical { color: #dc3545; }
+
+        .score-label {
+            font-size: 1.1em;
+            color: #666;
+        }
+
+        .health-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .health-item {
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .health-item .label {
+            display: block;
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .health-item .value {
+            display: block;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #059669;
+        }
+
+        .ai-recommendations {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e8;
+            border-radius: 10px;
+            border-left: 4px solid #28a745;
+        }
+
+        .ai-recommendations h4 {
+            margin-bottom: 10px;
+            color: #28a745;
+        }
+
+        .ai-recommendations ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .ai-recommendations li {
+            margin-bottom: 5px;
+        }
+
+        /* Supply Chain Timeline */
+        .supply-chain-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+            padding-left: 20px;
+        }
+
+        .timeline-item:not(:last-child)::before {
+            content: '';
+            position: absolute;
+            left: -15px;
+            top: 25px;
+            width: 2px;
+            height: calc(100% - 25px);
+            background: #059669;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: -22px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            background: #059669;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #059669;
+        }
+
+        .timeline-content {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #059669;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .timeline-stage {
+            font-weight: bold;
+            color: #059669;
+            text-transform: capitalize;
+        }
+
+        .timeline-date {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .timeline-details p {
+            margin: 5px 0;
+            font-size: 0.9em;
+        }
+
+        .transfer-details {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        /* Marketplace Listings */
+        .marketplace-listing {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .marketplace-listing h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .listing-details p {
+            margin: 5px 0;
+            font-size: 0.9em;
+        }
+
+        /* Selection Interface Styles */
+        .selection-interface {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .selection-options {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .option-card {
+            flex: 1;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .option-card:hover {
+            background: #f8fafc;
+        }
+
+        .option-card.active {
+            background: #f0fdf4;
+            border-bottom-color: #059669;
+        }
+
+        .option-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .option-card h3 {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .option-card p {
+            color: #6b7280;
+            font-size: 0.9em;
+        }
+
+        .selection-section {
+            padding: 30px;
+        }
+
+        .scanner-container {
+            position: relative;
+            max-width: 500px;
+            margin: 0 auto 20px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        #scannerVideo {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .scanner-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.1);
+        }
+
+        .scanner-frame {
+            width: 200px;
+            height: 200px;
+            border: 3px solid #059669;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .scanner-frame::before,
+        .scanner-frame::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #059669;
+        }
+
+        .scanner-frame::before {
+            top: -3px;
+            left: -3px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .scanner-frame::after {
+            bottom: -3px;
+            right: -3px;
+            border-left: none;
+            border-top: none;
+        }
+
+        .scanner-text {
+            margin-top: 20px;
+            color: white;
+            font-weight: 500;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .scanner-controls {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .search-container {
+            max-width: 400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #059669;
+        }
+
+        .search-examples {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .search-examples ul {
+            text-align: left;
+            margin: 10px 0 0 0;
+            padding-left: 20px;
+        }
+
+        .search-examples li {
+            color: #059669;
+            font-family: monospace;
+            margin-bottom: 5px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .battery-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #059669;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .health-status {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .health-good {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .health-warning {
+            background: linear-gradient(135deg, #FF9800, #f57c00);
+            color: white;
+        }
+
+        .health-critical {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            color: white;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .lifecycle {
+            margin: 30px 0;
+        }
+
+        .lifecycle-title {
+            text-align: center;
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #059669;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            padding-left: 20px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -22px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            background: #059669;
+            border-radius: 50%;
+        }
+
+        .timeline-date {
+            font-weight: bold;
+            color: #059669;
+        }
+
+        .timeline-event {
+            margin-top: 5px;
+            color: #666;
+        }
+
+        .ai-insights {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+
+        .ai-title {
+            text-align: center;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+
+        .ai-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .ai-metric {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+
+        .ai-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .ai-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 12px 30px;
+            background: #059669;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: background 0.3s;
+        }
+
+        .back-button:hover {
+            background: #5a6fd8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Battery Selection Interface -->
+        <div id="selectionInterface" class="selection-interface">
+            <div class="selection-options">
+                <div class="option-card active" onclick="showScanner()">
+                    <div class="option-icon">📱</div>
+                    <h3>Scan QR Code</h3>
+                    <p>Use camera to scan battery QR code</p>
+                </div>
+                <div class="option-card" onclick="showSearch()">
+                    <div class="option-icon">🔍</div>
+                    <h3>Enter Battery ID</h3>
+                    <p>Search by battery identification number</p>
+                </div>
+            </div>
+
+            <div id="scannerSection" class="selection-section">
+                <div class="scanner-container">
+                    <video id="scannerVideo" autoplay playsinline></video>
+                    <canvas id="scannerCanvas" style="display: none;"></canvas>
+                    <div class="scanner-overlay">
+                        <div class="scanner-frame"></div>
+                        <div class="scanner-text">Position QR code within the frame</div>
+                    </div>
+                </div>
+                <div class="scanner-controls">
+                    <button id="startScanBtn" class="btn btn-primary" onclick="startScanning()">Start Scanning</button>
+                    <button id="stopScanBtn" class="btn btn-secondary" onclick="stopScanning()" style="display: none;">Stop Scanning</button>
+                </div>
+            </div>
+
+            <div id="searchSection" class="selection-section hidden">
+                <div class="search-container">
+                    <h3>Enter Battery ID</h3>
+                    <div class="search-form">
+                        <input type="text" id="batteryIdInput" placeholder="e.g., BATT-DEMO-001" class="search-input">
+                        <button class="btn btn-primary" onclick="searchById()">Search</button>
+                    </div>
+                    <div class="search-examples">
+                        <p><strong>Try these Battery IDs:</strong></p>
+                        <ul>
+                            <li><code>FINAL-TEST-001</code></li>
+                            <li><code>BATKD01</code></li>
+                            <li><code>BATKD02</code></li>
+                            <li><code>UNIQUE-BATT-003</code></li>
+                            <li><code>DEMO-BATT-001</code></li>
+                            <li><code>BATT-DEMO-001</code></li>
+                        </ul>
+                        <p style="font-size: 0.9em; color: #6b7280; margin-top: 10px;">
+                            💡 Or scan a QR code generated from the OEM dashboard
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Battery Passport Display -->
+        <div id="passportCard" class="passport-card hidden">
+            <div class="passport-header">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div class="passport-title">🔋 B-LOOP Digital Passport</div>
+                        <div class="passport-subtitle">Battery ID: <span id="batteryId">Loading...</span></div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="showSelection()" style="margin-left: 20px;">⬅️ Back</button>
+                </div>
+            </div>
+
+            <div class="qr-section">
+                <div class="qr-placeholder" id="qrCode">
+                    📱
+                </div>
+                <p>Scan this QR code to access complete battery history</p>
+            </div>
+
+            <div class="battery-info">
+                <div class="info-card">
+                    <div class="info-label">Battery Model</div>
+                    <div class="info-value" id="batteryModel">-</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Chemistry</div>
+                    <div class="info-value" id="chemistry">-</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Capacity</div>
+                    <div class="info-value" id="capacity">-</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Manufacture Date</div>
+                    <div class="info-value" id="manufactureDate">-</div>
+                </div>
+            </div>
+
+            <div class="health-status" id="healthStatus">
+                <h3>🔍 Analyzing Battery Health...</h3>
+                <p>AI-powered assessment in progress</p>
+            </div>
+
+            <div class="ai-insights">
+                <div class="ai-title">🤖 AI Health Intelligence</div>
+                <div class="ai-grid">
+                    <div class="ai-metric">
+                        <div class="ai-value" id="healthScore">-</div>
+                        <div class="ai-label">Health Score</div>
+                    </div>
+                    <div class="ai-metric">
+                        <div class="ai-value" id="remainingLife">-</div>
+                        <div class="ai-label">Remaining Life (Years)</div>
+                    </div>
+                    <div class="ai-metric">
+                        <div class="ai-value" id="secondLife">-</div>
+                        <div class="ai-label">Second-Life Suitability</div>
+                    </div>
+                    <div class="ai-metric">
+                        <div class="ai-value" id="recycling">-</div>
+                        <div class="ai-label">Recycling Grade</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lifecycle" id="lifecycle">
+                <div class="lifecycle-title">📋 Battery Lifecycle</div>
+                <div class="timeline" id="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-date">2025-01-15</div>
+                        <div class="timeline-event">🏭 Manufactured by OEM</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">2025-06-01</div>
+                        <div class="timeline-event">🚗 Installed in EV</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">2027-03-15</div>
+                        <div class="timeline-event">🔄 Collection Event</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">2027-03-20</div>
+                        <div class="timeline-event">🧪 Health Assessment</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">Future</div>
+                        <div class="timeline-event">♻️ Second-Life or Recycling</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <a href="http://localhost:3001/" class="back-button">← Back to B-LOOP</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let scanner = null;
+
+        // Show scanner interface
+        function showScanner() {
+            document.querySelectorAll('.option-card').forEach(card => card.classList.remove('active'));
+            document.querySelector('.option-card:first-child').classList.add('active');
+            document.getElementById('scannerSection').classList.remove('hidden');
+            document.getElementById('searchSection').classList.add('hidden');
+
+            // Stop scanner if running
+            if (scanner) {
+                scanner.stop();
+                scanner = null;
+            }
+        }
+
+        // Show search interface
+        function showSearch() {
+            document.querySelectorAll('.option-card').forEach(card => card.classList.remove('active'));
+            document.querySelector('.option-card:last-child').classList.add('active');
+            document.getElementById('scannerSection').classList.add('hidden');
+            document.getElementById('searchSection').classList.remove('hidden');
+
+            // Stop scanner if running
+            if (scanner) {
+                scanner.stop();
+                scanner = null;
+            }
+        }
+
+        // Start QR scanning
+        function startScanning() {
+            const video = document.getElementById('scannerVideo');
+
+            scanner = new Instascan.Scanner({
+                video: video,
+                mirror: false
+            });
+
+            scanner.addListener('scan', function(content) {
+                console.log('QR Code detected:', content);
+
+                // Stop scanning
+                stopScanning();
+
+                // Extract battery ID from QR content
+                let batteryId = content;
+
+                // Try to parse JSON QR content
+                try {
+                    const qrData = JSON.parse(content);
+                    if (qrData.batteryId) {
+                        batteryId = qrData.batteryId;
+                    } else if (qrData.url) {
+                        // Extract from URL
+                        const urlMatch = qrData.url.match(/battery=([^&]+)/);
+                        if (urlMatch) {
+                            batteryId = urlMatch[1];
+                        }
+                    }
+                } catch (e) {
+                    // If not JSON, use content directly
+                    // Try to extract battery ID from various formats
+                    const idMatch = content.match(/battery[_-]id[:=]\s*([^\s]+)/i) ||
+                                   content.match(/([A-Z0-9\-]{8,})/);
+                    if (idMatch) {
+                        batteryId = idMatch[1];
+                    }
+                }
+
+                // Load the battery passport
+                loadPassport(batteryId);
+            });
+
+            Instascan.Camera.getCameras().then(function(cameras) {
+                if (cameras.length > 0) {
+                    // Use back camera if available
+                    const backCamera = cameras.find(camera =>
+                        camera.name.toLowerCase().includes('back') ||
+                        camera.name.toLowerCase().includes('rear')
+                    );
+                    scanner.start(backCamera || cameras[0]);
+
+                    document.getElementById('startScanBtn').style.display = 'none';
+                    document.getElementById('stopScanBtn').style.display = 'inline-block';
+                } else {
+                    alert('No cameras found. Please ensure your device has a camera and try again.');
+                }
+            }).catch(function(e) {
+                console.error('Camera access failed:', e);
+                alert('Camera access failed. Please allow camera permissions and try again.');
+            });
+        }
+
+        // Stop QR scanning
+        function stopScanning() {
+            if (scanner) {
+                scanner.stop();
+                scanner = null;
+            }
+
+            document.getElementById('startScanBtn').style.display = 'inline-block';
+            document.getElementById('stopScanBtn').style.display = 'none';
+        }
+
+        // Search by battery ID
+        function searchById() {
+            const batteryId = document.getElementById('batteryIdInput').value.trim();
+            if (!batteryId) {
+                alert('Please enter a battery ID');
+                return;
+            }
+
+            loadPassport(batteryId);
+        }
+
+        // Handle Enter key in search input
+        document.addEventListener('DOMContentLoaded', function() {
+            const input = document.getElementById('batteryIdInput');
+            if (input) {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        searchById();
+                    }
+                });
+            }
+        });
+
+        // Load battery passport data
+        async function loadPassport(batteryId) {
+            try {
+                console.log('Loading passport for:', batteryId);
+
+                // Show loading state
+                document.getElementById('batteryId').textContent = 'Loading...';
+                document.getElementById('healthStatus').innerHTML = `
+                    <h3><span class="loading-spinner"></span>Analyzing Battery Data...</h3>
+                    <p>Loading complete lifecycle history and AI assessment</p>
+                `;
+
+                // Try multiple ways to load passport data
+                let passportResponse;
+                let apiUrl;
+
+                // Method 1: Direct API call (works if CORS is enabled)
+                try {
+                    apiUrl = `http://localhost:3000/api/passports/${batteryId}`;
+                    console.log('Trying direct API call:', apiUrl);
+                    passportResponse = await fetch(apiUrl);
+                } catch (directError) {
+                    console.log('Direct API call failed, trying proxy:', directError.message);
+
+                    // Method 2: Web portal proxy
+                    try {
+                        apiUrl = `/api/passports/${batteryId}`;
+                        console.log('Trying proxy call:', apiUrl);
+                        passportResponse = await fetch(apiUrl);
+                    } catch (proxyError) {
+                        console.log('Proxy call also failed:', proxyError.message);
+                        throw new Error('Cannot connect to API server. Please ensure both API server (port 3000) and web portal (port 3001) are running.');
+                    }
+                }
+
+                if (!passportResponse.ok) {
+                    const errorText = await passportResponse.text();
+                    console.log('API response not ok:', passportResponse.status, errorText);
+                    throw new Error(`Passport not found (${passportResponse.status})`);
+                }
+                const passportResult = await passportResponse.json();
+
+                if (!passportResult.success) {
+                    throw new Error('Failed to load passport data');
+                }
+
+                console.log('Passport data loaded:', passportResult);
+
+                // Handle batch search results vs individual passport
+                if (passportResult.data.batchId) {
+                    // This is a batch search result
+                    console.log('Batch search result detected');
+                    await displayBatchResults(passportResult.data);
+                    return;
+                }
+
+                // This is an individual battery passport
+                const passport = passportResult.data;
+                await displayIndividualPassport(passport);
+
+                // Show passport card and hide selection interface
+                showPassport();
+
+            } catch (error) {
+                console.error('Failed to load passport:', error);
+                alert('Battery or batch not found. Please check the ID and try again.');
+            }
+        }
+
+        // Display batch search results
+        async function displayBatchResults(batchData) {
+            console.log('Displaying batch results for:', batchData.batchId);
+
+            // Update header for batch view
+            document.getElementById('batteryId').textContent = `Batch: ${batchData.batchId}`;
+            document.getElementById('batteryModel').textContent = batchData.batchSummary.model || 'Mixed Models';
+            document.getElementById('chemistry').textContent = batchData.batchSummary.chemistry || 'Mixed';
+            document.getElementById('capacity').textContent = batchData.batchSummary.originalCapacity ?
+                `${batchData.batchSummary.originalCapacity} kWh (original)` : 'Unknown';
+            document.getElementById('manufactureDate').textContent = batchData.batchSummary.manufacturingDate ?
+                new Date(batchData.batchSummary.manufacturingDate).toLocaleDateString() : 'Unknown';
+
+            // Show batch summary
+            document.getElementById('healthStatus').innerHTML = `
+                <h3>📦 Batch Summary</h3>
+                <div class="batch-summary">
+                    <div class="summary-item">
+                        <span class="label">Total Batteries:</span>
+                        <span class="value">${batchData.totalBatteries}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Average Health:</span>
+                        <span class="value">${batchData.batchSummary.averageHealthScore}%</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Certifications:</span>
+                        <span class="value">${batchData.batchSummary.certifications?.join(', ') || 'Various'}</span>
+                    </div>
+                </div>
+            `;
+
+            // Show battery list
+            document.getElementById('lifecycle').innerHTML = `
+                <h3>🔋 Batteries in This Batch</h3>
+                <div class="battery-list">
+                    ${batchData.batteries.map(battery => `
+                        <div class="battery-item" onclick="loadPassport('${battery.batteryId}')">
+                            <div class="battery-header">
+                                <span class="battery-id">${battery.batteryId}</span>
+                                <span class="battery-status status-${battery.status}">${battery.status.replace('_', ' ')}</span>
+                            </div>
+                            <div class="battery-details">
+                                <span>📍 ${battery.location}</span>
+                                <span>👤 ${battery.currentOwner}</span>
+                                <span>🔗 ${battery.shortCode}</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            // Load QR code for batch
+            loadQRCode(batchData.batchId);
+
+            // Show passport card and hide selection interface
+            showPassport();
+        }
+
+        // Display individual battery passport
+        async function displayIndividualPassport(passport) {
+            console.log('Displaying individual passport for:', passport.battery.batteryId);
+
+            const battery = passport.battery;
+
+            // Update basic battery info
+            document.getElementById('batteryId').textContent = battery.batteryId;
+            document.getElementById('batteryModel').textContent = battery.model || 'Unknown';
+            document.getElementById('chemistry').textContent = battery.chemistry || 'Unknown';
+            document.getElementById('capacity').textContent = battery.capacityKwh ? `${battery.capacityKwh} kWh` : 'Unknown';
+            document.getElementById('manufactureDate').textContent = battery.manufacturingDate ?
+                new Date(battery.manufacturingDate).toLocaleDateString() : 'Unknown';
+
+            // Load QR code
+            loadQRCode(battery.batteryId);
+
+            // Display comprehensive health data (already in passport)
+            await displayComprehensiveHealth(passport.healthData);
+
+            // Display supply chain timeline (already in passport)
+            await displaySupplyChain(passport.supplyChain);
+
+            // Display marketplace information (already in passport)
+            await displayMarketplaceInfo(passport.marketplace);
+        }
+
+        // Display comprehensive health data
+        async function displayComprehensiveHealth(healthData) {
+            if (!healthData || healthData.length === 0) {
+                document.getElementById('healthStatus').innerHTML = `
+                    <h3>🤖 AI Health Intelligence</h3>
+                    <p>No health assessments available</p>
+                `;
+                return;
+            }
+
+            const latestHealth = healthData[0]; // Most recent
+            const healthScore = latestHealth.healthScore || 0;
+
+            let statusClass = 'health-good';
+            let statusText = 'EXCELLENT';
+            if (healthScore < 30) {
+                statusClass = 'health-critical';
+                statusText = 'CRITICAL';
+            } else if (healthScore < 70) {
+                statusClass = 'health-warning';
+                statusText = 'FAIR';
+            }
+
+            document.getElementById('healthStatus').innerHTML = `
+                <h3>🤖 AI Health Intelligence</h3>
+                <div class="health-score">
+                    <span class="score-value ${statusClass}">${healthScore}%</span>
+                    <span class="score-label">Health Score</span>
+                </div>
+                <div class="health-details">
+                    <div class="health-item">
+                        <span class="label">Remaining Capacity:</span>
+                        <span class="value">${latestHealth.remainingCapacity || 'N/A'}%</span>
+                    </div>
+                    <div class="health-item">
+                        <span class="label">State of Health:</span>
+                        <span class="value">${latestHealth.soh || 'N/A'}%</span>
+                    </div>
+                    <div class="health-item">
+                        <span class="label">Remaining Life:</span>
+                        <span class="value">${latestHealth.aiPredictions?.remainingUsefulLife || 'N/A'} years</span>
+                    </div>
+                    <div class="health-item">
+                        <span class="label">Second-Life Suitability:</span>
+                        <span class="value">${latestHealth.aiPredictions?.secondLifeSuitability || 'N/A'}</span>
+                    </div>
+                    <div class="health-item">
+                        <span class="label">Recycling Grade:</span>
+                        <span class="value">${latestHealth.aiPredictions?.recyclingGrade || 'N/A'}</span>
+                    </div>
+                </div>
+                <div class="ai-recommendations">
+                    <h4>AI Recommendations:</h4>
+                    <ul>
+                        ${(latestHealth.recommendations || []).map(rec => `<li>${rec}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        // Display comprehensive supply chain timeline
+        async function displaySupplyChain(supplyChain) {
+            if (!supplyChain || supplyChain.length === 0) {
+                document.getElementById('lifecycle').innerHTML = `
+                    <h3>📋 Battery Lifecycle</h3>
+                    <p>No supply chain data available</p>
+                `;
+                return;
+            }
+
+            const timelineHTML = supplyChain.map((event, index) => `
+                <div class="timeline-item">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-header">
+                            <span class="timeline-stage">${event.stage.replace('_', ' ')}</span>
+                            <span class="timeline-date">${new Date(event.timestamp).toLocaleDateString()}</span>
+                        </div>
+                        <div class="timeline-details">
+                            <p>${event.description}</p>
+                            ${event.location ? `<p>📍 ${event.location}</p>` : ''}
+                            ${event.actor ? `<p>👤 ${event.actor.name} (${event.actor.type})</p>` : ''}
+                            ${event.transferDetails ? `
+                                <div class="transfer-details">
+                                    ${event.transferDetails.salePrice ? `<p>💰 ₹${event.transferDetails.salePrice.toLocaleString()}</p>` : ''}
+                                    ${event.transferDetails.contractNumber ? `<p>📄 ${event.transferDetails.contractNumber}</p>` : ''}
+                                    ${event.transferDetails.warrantyPeriod ? `<p>🛡️ ${event.transferDetails.warrantyPeriod} years warranty</p>` : ''}
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('lifecycle').innerHTML = `
+                <h3>📋 Battery Lifecycle</h3>
+                <div class="supply-chain-timeline">
+                    ${timelineHTML}
+                </div>
+            `;
+        }
+
+        // Display marketplace information
+        async function displayMarketplaceInfo(marketplace) {
+            if (!marketplace || marketplace.length === 0) {
+                // Marketplace info is optional, don't show if none
+                return;
+            }
+
+            const marketplaceHTML = marketplace.map(listing => `
+                <div class="marketplace-listing">
+                    <h4>🏪 Marketplace Listing: ${listing.listingId}</h4>
+                    <div class="listing-details">
+                        <p><strong>Price:</strong> ₹${listing.price?.toLocaleString() || 'N/A'}</p>
+                        <p><strong>Condition:</strong> ${listing.batteryCondition || 'N/A'}</p>
+                        <p><strong>Status:</strong> ${listing.status || 'N/A'}</p>
+                        ${listing.description ? `<p><strong>Description:</strong> ${listing.description}</p>` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            // Add marketplace section to lifecycle or create new section
+            const lifecycleElement = document.getElementById('lifecycle');
+            lifecycleElement.innerHTML += marketplaceHTML;
+        }
+
+        // Show passport card and hide selection interface
+        function showPassport() {
+            document.getElementById('selectionInterface').classList.add('hidden');
+            document.getElementById('passportCard').classList.remove('hidden');
+        }
+
+        // Show selection interface (for going back)
+        function showSelection() {
+            document.getElementById('selectionInterface').classList.remove('hidden');
+            document.getElementById('passportCard').classList.add('hidden');
+        }
+
+        // Load QR code
+        async function loadQRCode(batteryId) {
+            try {
+                const qrResponse = await fetch(`/api/qr/generate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ batteryId })
+                });
+
+                const qrData = await qrResponse.json();
+                if (qrData.success && qrData.data.qrCodeDataURL) {
+                    document.getElementById('qrCode').innerHTML = `<img src="${qrData.data.qrCodeDataURL}" alt="Battery QR Code" style="max-width: 100%; height: auto;">`;
+                }
+            } catch (error) {
+                console.error('Failed to load QR code:', error);
+            }
+        }
+
+        // Load health data
+        async function loadHealthData(batteryId) {
+            try {
+                // Health data is now included in the passport response, no separate API call needed
+                const healthData = await healthResponse.json();
+
+                if (healthData.success && healthData.data && healthData.data.length > 0) {
+                    const latestHealth = healthData.data[0]; // Most recent health report
+
+                    // Determine health status
+                    const healthScore = latestHealth.healthScore || 0;
+                    let statusClass = 'health-good';
+                    let statusText = 'EXCELLENT';
+
+                    if (healthScore < 30) {
+                        statusClass = 'health-critical';
+                        statusText = 'CRITICAL';
+                    } else if (healthScore < 70) {
+                        statusClass = 'health-warning';
+                        statusText = 'FAIR';
+                    }
+
+                    document.getElementById('healthStatus').innerHTML = `
+                        <h3>✅ Battery Health: ${statusText}</h3>
+                        <p>AI analysis complete - ${latestHealth.recommendations || 'Assessment completed'}</p>
+                    `;
+                    document.getElementById('healthStatus').className = `health-status ${statusClass}`;
+
+                    // Update AI metrics
+                    document.getElementById('healthScore').textContent = `${healthScore}%`;
+                    document.getElementById('remainingLife').textContent = latestHealth.remainingCapacity ? `${latestHealth.remainingCapacity}%` : 'N/A';
+                    document.getElementById('secondLife').textContent = latestHealth.aiPredictions?.secondLifeSuitability || 'N/A';
+                    document.getElementById('recycling').textContent = latestHealth.aiPredictions?.recyclingGrade || 'N/A';
+
+                } else {
+                    // No health data available
+                    document.getElementById('healthStatus').innerHTML = `
+                        <h3>⚠️ No Health Assessment</h3>
+                        <p>Battery health assessment not yet performed</p>
+                    `;
+                    document.getElementById('healthStatus').className = 'health-status health-warning';
+
+                    document.getElementById('healthScore').textContent = 'N/A';
+                    document.getElementById('remainingLife').textContent = 'N/A';
+                    document.getElementById('secondLife').textContent = 'N/A';
+                    document.getElementById('recycling').textContent = 'N/A';
+                }
+
+            } catch (error) {
+                console.error('Failed to load health data:', error);
+                document.getElementById('healthStatus').innerHTML = `
+                    <h3>🔄 Health Assessment Pending</h3>
+                    <p>Battery health data loading...</p>
+                `;
+            }
+        }
+
+        // Load ledger history
+        async function loadLedgerHistory(batteryId) {
+            try {
+                // Ledger data is now included in the passport response, no separate API call needed
+                const ledgerData = await ledgerResponse.json();
+
+                const timelineElement = document.getElementById('timeline');
+
+                if (ledgerData.success && ledgerData.data.blocks && ledgerData.data.blocks.length > 0) {
+                    const timelineHTML = ledgerData.data.blocks.map(block => {
+                        const timestamp = new Date(block.timestamp).toLocaleDateString();
+                        const eventType = block.eventType || 'Event';
+                        const actor = block.actor || 'System';
+
+                        let icon = '📋';
+                        let description = `${eventType} by ${actor}`;
+
+                        // Customize based on event type
+                        switch (eventType.toLowerCase()) {
+                            case 'registration':
+                            case 'manufacture':
+                                icon = '🏭';
+                                description = `Manufactured by ${actor}`;
+                                break;
+                            case 'collection':
+                                icon = '🔄';
+                                description = `Collected by ${actor}`;
+                                break;
+                            case 'health_assessment':
+                                icon = '🧪';
+                                description = `Health assessment by ${actor}`;
+                                break;
+                            case 'refurbishment':
+                                icon = '🔧';
+                                description = `Refurbished by ${actor}`;
+                                break;
+                            case 'recycling':
+                                icon = '♻️';
+                                description = `Recycled by ${actor}`;
+                                break;
+                            default:
+                                description = `${eventType} by ${actor}`;
+                        }
+
+                        return `
+                            <div class="timeline-item">
+                                <div class="timeline-date">${timestamp}</div>
+                                <div class="timeline-event">${icon} ${description}</div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    timelineElement.innerHTML = timelineHTML;
+                } else {
+                    // No ledger history
+                    timelineElement.innerHTML = `
+                        <div class="timeline-item">
+                            <div class="timeline-date">Now</div>
+                            <div class="timeline-event">📋 Battery registered in B-LOOP system</div>
+                        </div>
+                    `;
+                }
+
+            } catch (error) {
+                console.error('Failed to load ledger history:', error);
+                document.getElementById('timeline').innerHTML = `
+                    <div class="timeline-item">
+                        <div class="timeline-date">Error</div>
+                        <div class="timeline-event">❌ Failed to load timeline</div>
+                    </div>
+                `;
+            }
+        }
+
+        // Initialize page on load
+        window.addEventListener('DOMContentLoaded', function() {
+            // Check for battery ID in URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const batteryId = urlParams.get('battery') || urlParams.get('id');
+
+            if (batteryId) {
+                // Load specific battery from URL
+                loadPassport(batteryId);
+            } else {
+                // Show selection interface
+                // Selection interface is already visible by default
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+[
+  {
+    "assessmentId": "HEALTH-OEM-001-001",
+    "batteryId": "batch-2024-q1-001",
+    "assessor": "oem-tata-001",
+    "assessmentDate": "2024-01-15T14:30:00.000Z",
+    "healthScore": 100,
+    "remainingCapacity": 100,
+    "soh": 100,
+    "internalResistance": 0.15,
+    "aiPredictions": {
+      "remainingUsefulLife": 8.5,
+      "fireRiskScore": "LOW",
+      "secondLifeSuitability": "EXCELLENT"
+    }
+  },
+  {
+    "assessmentId": "HEALTH-TCS-003-002",
+    "batteryId": "batch-2024-q1-003",
+    "assessor": "cust-tcs-001",
+    "assessmentDate": "2024-08-14T09:30:00.000Z",
+    "healthScore": 95.2,
+    "remainingCapacity": 95.2,
+    "soh": 96.8,
+    "internalResistance": 0.18,
+    "aiPredictions": {
+      "remainingUsefulLife": 6.8,
+      "fireRiskScore": "LOW",
+      "secondLifeSuitability": "EXCELLENT"
+    }
+  },
+  {
+    "assessmentId": "HEALTH-VOLTX-004-001",
+    "batteryId": "batch-2024-q1-004",
+    "assessor": "dist-volt-001",
+    "assessmentDate": "2024-08-18T14:20:00.000Z",
+    "healthScore": 87.3,
+    "remainingCapacity": 90,
+    "soh": 89.5,
+    "internalResistance": 0.22,
+    "aiPredictions": {
+      "remainingUsefulLife": 7.2,
+      "fireRiskScore": "LOW",
+      "secondLifeSuitability": "GOOD"
+    }
+  }
+]

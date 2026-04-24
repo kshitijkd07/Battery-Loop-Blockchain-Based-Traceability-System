@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AyurChain - Simple Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="text-center mb-5">AyurChain - Simple Dashboard</h1>
+        
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Collections</h5>
+                        <h2 id="collectionCount" class="text-primary">-</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Processing</h5>
+                        <h2 id="processingCount" class="text-success">-</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Quality Tests</h5>
+                        <h2 id="qualityCount" class="text-info">-</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Provenance</h5>
+                        <h2 id="provenanceCount" class="text-warning">-</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Recent Collections</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="recentCollections">Loading...</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <button class="btn btn-primary mb-2" onclick="loadData()">Load All Data</button>
+                        <button class="btn btn-success mb-2" onclick="loadCollections()">Load Collections Only</button>
+                        <button class="btn btn-info mb-2" onclick="testAPI()">Test API</button>
+                        <a href="/forms" class="btn btn-warning">Add New Data</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>All Collections Data</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="allData">Click "Load All Data" to see data here</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+
+        async function loadData() {
+            console.log('Loading all data...');
+            try {
+                // Load collections
+                const collectionsResponse = await fetch(`${API_BASE}/collections`);
+                const collections = await collectionsResponse.json();
+                document.getElementById('collectionCount').textContent = collections.data ? collections.data.length : 0;
+                
+                // Load processing
+                const processingResponse = await fetch(`${API_BASE}/processing`);
+                const processing = await processingResponse.json();
+                document.getElementById('processingCount').textContent = processing.data ? processing.data.length : 0;
+                
+                // Load quality
+                const qualityResponse = await fetch(`${API_BASE}/quality`);
+                const quality = await qualityResponse.json();
+                document.getElementById('qualityCount').textContent = quality.data ? quality.data.length : 0;
+                
+                // Load provenance
+                const provenanceResponse = await fetch(`${API_BASE}/provenance`);
+                const provenance = await provenanceResponse.json();
+                document.getElementById('provenanceCount').textContent = provenance.data ? provenance.data.length : 0;
+
+                // Display collections
+                displayCollections(collections.data || []);
+                
+                // Display all data
+                displayAllData(collections.data || []);
+
+                console.log('Data loaded successfully');
+            } catch (error) {
+                console.error('Error loading data:', error);
+                alert('Error loading data: ' + error.message);
+            }
+        }
+
+        async function loadCollections() {
+            console.log('Loading collections...');
+            try {
+                const response = await fetch(`${API_BASE}/collections`);
+                const data = await response.json();
+                console.log('Collections response:', data);
+                document.getElementById('collectionCount').textContent = data.data ? data.data.length : 0;
+                displayCollections(data.data || []);
+            } catch (error) {
+                console.error('Error loading collections:', error);
+                alert('Error loading collections: ' + error.message);
+            }
+        }
+
+        async function testAPI() {
+            console.log('Testing API...');
+            try {
+                const response = await fetch(`${API_BASE}/collections`);
+                const data = await response.json();
+                alert(`API Test Successful!\nStatus: ${response.status}\nCollections: ${data.data ? data.data.length : 0}\nCheck console for full response.`);
+                console.log('API Test Result:', data);
+            } catch (error) {
+                alert('API Test Failed: ' + error.message);
+                console.error('API Test Error:', error);
+            }
+        }
+
+        function displayCollections(collections) {
+            const container = document.getElementById('recentCollections');
+            if (collections.length === 0) {
+                container.innerHTML = '<p class="text-muted">No collections found</p>';
+                return;
+            }
+
+            const html = collections.map(collection => `
+                <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                    <div>
+                        <strong>${collection.species || 'Unknown'}</strong>
+                        <br>
+                        <small class="text-muted">${collection.collectorId || 'Unknown'} • ${collection.quantity || 0} ${collection.unit || ''}</small>
+                    </div>
+                    <span class="badge bg-success">${collection.status || 'Unknown'}</span>
+                </div>
+            `).join('');
+            
+            container.innerHTML = html;
+        }
+
+        function displayAllData(data) {
+            const container = document.getElementById('allData');
+            if (data.length === 0) {
+                container.innerHTML = '<p class="text-muted">No data found</p>';
+                return;
+            }
+
+            const html = `
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Species</th>
+                                <th>Collector</th>
+                                <th>Quantity</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.map(item => `
+                                <tr>
+                                    <td>${item.id || 'N/A'}</td>
+                                    <td>${item.species || 'N/A'}</td>
+                                    <td>${item.collectorId || 'N/A'}</td>
+                                    <td>${item.quantity || 0} ${item.unit || ''}</td>
+                                    <td><span class="badge bg-success">${item.status || 'N/A'}</span></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', loadData);
+    </script>
+</body>
+</html>
+
+
+
+
+

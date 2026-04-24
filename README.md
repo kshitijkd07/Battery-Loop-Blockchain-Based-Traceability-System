@@ -141,14 +141,3 @@ The API seeds 5 batteries across their full lifecycle on first run:
 | BAT-2024-Q1-004 | Second Life | VoltX Solutions |
 | BAT-2024-Q1-005 | Recycling | GreenCycle |
 
----
-
-## Deployment
-
-See [DEPLOYMENT.md](./DEPLOYMENT.md) for full instructions on deploying to Supabase (PostgreSQL + Edge Functions).
-
----
-
-## License
-
-MIT
